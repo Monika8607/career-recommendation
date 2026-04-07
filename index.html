@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPath — Student Career Recommendation Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f3ef;
+  --bg2: #eeeae3;
+  --surface: #ffffff;
+  --surface2: #faf8f5;
+  --border: #e2ddd6;
+  --border2: #d0c9bf;
+  --accent: #4361ee;
+  --accent2: #7c3aed;
+  --accent3: #06b6d4;
+  --gold: #f59e0b;
+  --green: #10b981;
+  --red: #ef4444;
+  --coral: #f97316;
+  --text: #1a1614;
+  --text2: #4a4340;
+  --muted: #8c7f76;
+  --r: 16px;
+  --shadow: 0 2px 16px rgba(67,97,238,0.10);
+  --shadow-lg: 0 8px 40px rgba(67,97,238,0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated background blobs */
+body::before {
+  content: '';
+  position: fixed;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(67,97,238,0.12) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  pointer-events: none; z-index: 0;
+  animation: blobFloat1 12s ease-in-out infinite;
+}
+body::after {
+  content: '';
+  position: fixed;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,0.10) 0%, transparent 70%);
+  bottom: -150px; right: -150px;
+  pointer-events: none; z-index: 0;
+  animation: blobFloat2 15s ease-in-out infinite;
+}
+
+@keyframes blobFloat1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, 30px) scale(1.05); }
+  66% { transform: translate(-20px, 50px) scale(0.98); }
+}
+@keyframes blobFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-30px, -40px) scale(1.03); }
+  66% { transform: translate(20px, -20px) scale(1.06); }
+}
+
+.page { position: relative; z-index: 1; }
+.screen { display: none; }
+.screen.active { display: flex; }
+
+/* Fade-in + slide-up animation */
+.screen.active { animation: screenIn 0.45s cubic-bezier(.22,.68,0,1.2) both; }
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== LOGIN ===== */
+#loginScreen {
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-wrap {
+  display: flex;
+  gap: 0;
+  max-width: 880px;
+  width: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(67,97,238,0.18), 0 2px 8px rgba(0,0,0,0.08);
+  margin-top: -100px;
+}
+
+.login-promo {
+  flex: 1;
+  background: linear-gradient(135deg, #4361ee 0%, #7c3aed 60%, #06b6d4 100%);
+  padding: 52px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.login-promo::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Ccircle cx='40' cy='40' r='36' stroke='rgba(255,255,255,0.07)' stroke-width='1'/%3E%3Ccircle cx='40' cy='40' r='20' stroke='rgba(255,255,255,0.07)' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 80px;
+  pointer-events: none;
+}
+.promo-brand {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -1.5px;
+  margin-bottom: 16px;
+}
+.promo-brand span { color: rgba(255,255,255,0.65); }
+.promo-tagline {
+  font-size: .95rem;
+  color: rgba(255,255,255,0.75);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+.promo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.promo-pill {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: .78rem;
+  color: rgba(255,255,255,0.9);
+  font-weight: 500;
+  backdrop-filter: blur(8px);
+}
+
+
+.float-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fi{position:absolute;font-size:2rem;opacity:0;animation:floatUp linear infinite}
+.fi:nth-child(1) {left:3%;  font-size:2.2rem;animation-duration:20s;animation-delay:0s;  color:#4361ee}
+.fi:nth-child(2) {left:10%; font-size:1.8rem;animation-duration:24s;animation-delay:-5s; color:#7c3aed}
+.fi:nth-child(3) {left:19%; font-size:2.8rem;animation-duration:17s;animation-delay:-9s; color:#06b6d4}
+.fi:nth-child(4) {left:28%; font-size:2.1rem;animation-duration:22s;animation-delay:-3s; color:#f59e0b}
+.fi:nth-child(5) {left:40%; font-size:2.5rem;animation-duration:19s;animation-delay:-12s;color:#4361ee}
+.fi:nth-child(6) {left:52%; font-size:1.9rem;animation-duration:15s;animation-delay:-6s; color:#10b981}
+.fi:nth-child(7) {left:62%; font-size:3rem;  animation-duration:21s;animation-delay:-15s;color:#7c3aed}
+.fi:nth-child(8) {left:72%; font-size:2rem;  animation-duration:26s;animation-delay:-8s; color:#f97316}
+.fi:nth-child(9) {left:82%; font-size:2.4rem;animation-duration:18s;animation-delay:-11s;color:#06b6d4}
+.fi:nth-child(10){left:91%; font-size:1.7rem;animation-duration:23s;animation-delay:-2s; color:#4361ee}
+.fi:nth-child(11){left:7%;  font-size:2rem;  animation-duration:28s;animation-delay:-17s;color:#f59e0b}
+.fi:nth-child(12){left:35%; font-size:2.3rem;animation-duration:16s;animation-delay:-10s;color:#10b981}
+.fi:nth-child(13){left:57%; font-size:2.8rem;animation-duration:25s;animation-delay:-7s; color:#7c3aed}
+.fi:nth-child(14){left:77%; font-size:1.9rem;animation-duration:20s;animation-delay:-14s;color:#4361ee}
+.fi:nth-child(15){left:48%; font-size:2.2rem;animation-duration:22s;animation-delay:-19s;color:#f97316}
+@keyframes floatUp{
+  0%  {transform:translateY(110vh) rotate(0deg);  opacity:0}
+  5%  {opacity:.12}
+  90% {opacity:.12}
+  100%{transform:translateY(-10vh) rotate(360deg);opacity:0}
+}
+
+.typy{
+  margin-left: 40%;
+  margin-top: 30px;
+}
+
+.typewriter-wrap{
+  font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(1.2rem,2.5vw,1.75rem);
+  font-weight:700;color:var(--accent2);min-height:2.2rem;
+  margin-bottom:24px;animation:fadeUp .65s ease both .3s
+  
+}
+#tw-cursor{display:inline-block;animation:blink .75s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.login-card {
+  flex: 1;
+  background: var(--surface);
+  padding: 52px 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.login-heading {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.login-sub { font-size: .88rem; color: var(--muted); margin-bottom: 28px; }
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+.fl { font-size: .72rem; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+
+.fcd {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  padding: 13px 16px;
+  font-size: .94rem;
+  width: 100%;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  font-family: 'Instrument Sans', sans-serif;
+  outline: none;
+}
+.fcd:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(67,97,238,0.12);
+  background: #fff;
+}
+.fcd option { background: #fff; }
+
+.btn-main {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px;
+  width: 100%;
+  cursor: pointer;
+  transition: transform .18s cubic-bezier(.22,.68,0,1.2), box-shadow .18s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-main::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.btn-main:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 10px 32px rgba(67,97,238,0.35); }
+.btn-main:hover::after { opacity: 1; }
+.btn-main:active { transform: scale(0.98); }
+
+.hint-box {
+  background: linear-gradient(135deg, rgba(67,97,238,0.07), rgba(124,58,237,0.05));
+  border: 1.5px solid rgba(67,97,238,0.18);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: .83rem;
+  color: var(--text2);
+}
+.hint-box strong { color: var(--accent); }
+
+@media (max-width: 700px) {
+  .login-promo { display: none; }
+  .login-card { padding: 36px 28px; }
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1.5px solid var(--border);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 16px rgba(67,97,238,0.06);
+}
+.topbar-brand {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.topbar-brand span { color: var(--accent); }
+
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn-sm {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text2);
+  font-size: .82rem;
+  font-weight: 500;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all .2s cubic-bezier(.22,.68,0,1.2);
+  font-family: 'Instrument Sans', sans-serif;
+}
+.btn-sm:hover { border-color: var(--accent); color: var(--accent); background: rgba(67,97,238,0.05); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(67,97,238,0.12); }
+.btn-sm.danger:hover { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.05); }
+
+/* ===== FORM ===== */
+#formScreen { min-height: 100vh; flex-direction: column; }
+.form-container { flex: 1; padding: 40px 24px; max-width: 820px; margin: 0 auto; width: 100%; }
+
+.form-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 1.65rem;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -0.5px;
+}
+.form-sub { font-size: .9rem; color: var(--muted); margin-bottom: 28px; }
+
+.fcard {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 18px;
+  transition: box-shadow .25s, border-color .25s, transform .2s;
+  position: relative;
+  overflow: hidden;
+}
+.fcard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  opacity: 0;
+  transition: opacity .25s;
+}
+.fcard:hover { box-shadow: var(--shadow-lg); border-color: rgba(67,97,238,0.25); transform: translateY(-2px); }
+.fcard:hover::before { opacity: 1; }
+
+.fcard-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: .82rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fcard-title i { color: var(--accent); font-size: 1rem; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
+.fw { display: flex; flex-direction: column; }
+
+/* ===== INTEREST TAGS ===== */
+.itag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 9px; margin-top: 4px; }
+
+.itag {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: .81rem;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .22s cubic-bezier(.22,.68,0,1.2);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+}
+.itag::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  opacity: 0;
+  transition: opacity .22s;
+  border-radius: 11px;
+}
+.itag i, .itag span { position: relative; z-index: 1; }
+.itag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px) scale(1.02); box-shadow: 0 4px 16px rgba(67,97,238,0.15); }
+.itag.selected { border-color: var(--accent); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(67,97,238,0.3); }
+.itag.selected::before { opacity: 1; }
+
+/* CUTOFF */
+.cutoff-wrap { display: none; margin-top: 14px; }
+.cutoff-wrap.show { display: block; animation: fadeSlideIn .3s ease both; }
+@keyframes fadeSlideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* LOC TABS */
+.loc-tabs { display: flex; gap: 12px; }
+.loc-tab {
+  flex: 1;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  font-size: .88rem;
+  color: var(--muted);
+  font-weight: 500;
+  transition: all .22s cubic-bezier(.22,.68,0,1.2);
+}
+.loc-tab i { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+.loc-tab:hover { border-color: var(--accent); color: var(--accent); background: rgba(67,97,238,0.04); transform: translateY(-2px); }
+.loc-tab.active { background: linear-gradient(135deg, rgba(67,97,238,0.1), rgba(124,58,237,0.07)); border-color: var(--accent); color: var(--accent); font-weight: 700; box-shadow: 0 4px 16px rgba(67,97,238,0.14); transform: translateY(-2px); }
+
+.country-grid { display: none; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 14px; }
+.country-grid.show { display: grid; animation: fadeSlideIn .3s ease both; }
+
+.chip {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 10px;
+  font-size: .8rem;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .22s cubic-bezier(.22,.68,0,1.2);
+  text-align: center;
+  font-weight: 500;
+}
+.chip:hover { border-color: var(--gold); color: #b45309; background: rgba(245,158,11,0.06); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245,158,11,0.15); }
+.chip.selected { background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(249,115,22,0.08)); border-color: var(--gold); color: #92400e; font-weight: 700; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(245,158,11,0.2); }
+
+/* SUBMIT BTN */
+.btn-submit {
+  background: linear-gradient(135deg, var(--green), #059669);
+  border: none;
+  border-radius: 16px;
+  color: #fff;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  padding: 17px;
+  width: 100%;
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.22,.68,0,1.2), box-shadow .2s;
+  margin-top: 8px;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: -0.2px;
+}
+.btn-submit::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform: translateX(-100%);
+  transition: transform .5s;
+}
+.btn-submit:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 12px 36px rgba(16,185,129,0.35); }
+.btn-submit:hover::after { transform: translateX(100%); }
+.btn-submit:active { transform: scale(0.98); }
+
+/* ===== RESULTS ===== */
+#resultsScreen { min-height: 100vh; flex-direction: column; }
+.results-container { flex: 1; padding: 36px 24px; max-width: 1120px; margin: 0 auto; width: 100%; }
+
+.results-hero { text-align: center; margin-bottom: 32px; }
+.results-hero h1 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-hero p { color: var(--muted); font-size: .95rem; }
+
+/* PROFILE BAR */
+.profile-bar {
+  background: linear-gradient(135deg, rgba(67,97,238,0.06), rgba(124,58,237,0.04));
+  border: 1.5px solid rgba(67,97,238,0.18);
+  border-radius: 16px;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.pitem-label { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+.pitem-value { font-weight: 600; font-size: .92rem; color: var(--text); }
+
+/* MAIN TABS */
+.main-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 6px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.main-tab {
+  flex: 1;
+  text-align: center;
+  padding: 11px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all .25s cubic-bezier(.22,.68,0,1.2);
+}
+.main-tab:hover:not(.active) { color: var(--accent); background: rgba(67,97,238,0.05); }
+.main-tab.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(67,97,238,0.3);
+}
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; animation: fadeSlideIn .3s ease both; }
+
+/* SECTION TABS */
+.sec-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.sec-tab {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 16px;
+  font-size: .8rem;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .2s cubic-bezier(.22,.68,0,1.2);
+  white-space: nowrap;
+  font-weight: 500;
+}
+.sec-tab:hover { border-color: var(--accent); color: var(--accent); background: rgba(67,97,238,0.04); transform: translateY(-1px); }
+.sec-tab.active { background: linear-gradient(135deg, rgba(67,97,238,0.1), rgba(124,58,237,0.07)); border-color: var(--accent); color: var(--accent); font-weight: 700; box-shadow: 0 2px 8px rgba(67,97,238,0.12); }
+
+.sec-pane { display: none; }
+.sec-pane.active { display: block; animation: fadeSlideIn .25s ease both; }
+
+/* TABLES */
+.data-table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  font-size: .83rem;
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.data-table th {
+  padding: 12px 16px;
+  text-align: left;
+  background: linear-gradient(135deg, rgba(67,97,238,0.06), rgba(124,58,237,0.04));
+  color: var(--text2);
+  font-weight: 700;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  border-bottom: 1.5px solid var(--border);
+}
+.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; transition: background .15s; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr { transition: all .15s; }
+.data-table tbody tr:hover td { background: rgba(67,97,238,0.04); }
+.tbl-wrap { overflow-x: auto; border-radius: 16px; margin-bottom: 16px; }
+
+/* CAREER LIST */
+.career-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.career-chip {
+  background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(6,182,212,0.07));
+  border: 1.5px solid rgba(16,185,129,0.25);
+  color: #065f46;
+  border-radius: 20px;
+  font-size: .78rem;
+  padding: 5px 14px;
+  font-weight: 600;
+  transition: all .2s;
+}
+.career-chip:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,0.2); }
+
+/* COUNTRY HEADER */
+.country-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px; padding-bottom: 16px;
+  border-bottom: 1.5px solid var(--border);
+}
+.country-flag { font-size: 2.2rem; }
+.country-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.35rem; font-weight: 700; }
+
+/* SECTION HEADER */
+.sec-header {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: .88rem; font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 20px 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-header i { color: var(--accent); font-size: 1rem; }
+
+/* DESC BOX */
+.desc-box {
+  background: linear-gradient(135deg, rgba(67,97,238,0.07), rgba(6,182,212,0.05));
+  border: 1.5px solid rgba(67,97,238,0.18);
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: .87rem;
+  color: var(--text2);
+  margin-bottom: 18px;
+  line-height: 1.65;
+}
+
+/* COST BADGE */
+.cost-badge {
+  background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(249,115,22,0.08));
+  border: 1.5px solid rgba(245,158,11,0.3);
+  color: #92400e;
+  border-radius: 8px;
+  padding: 3px 11px;
+  font-size: .75rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+/* KEYWORD BADGE */
+.kw-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: linear-gradient(135deg, rgba(67,97,238,0.1), rgba(124,58,237,0.08));
+  border: 1.5px solid rgba(67,97,238,0.22);
+  color: var(--accent);
+  border-radius: 20px;
+  font-size: .74rem;
+  padding: 4px 11px;
+  font-weight: 600;
+}
+
+/* ADMIN MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,22,20,0.5);
+  backdrop-filter: blur(8px);
+  z-index: 999;
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; animation: modalIn .3s cubic-bezier(.22,.68,0,1.2) both; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+.modal-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 36px;
+  max-width: 720px; width: 100%;
+  max-height: 85vh; overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(67,97,238,0.18);
+}
+.modal-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.2rem; font-weight: 700;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+.admin-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .8rem; }
+.admin-table th { padding: 9px 14px; text-align: left; color: var(--muted); border-bottom: 1.5px solid var(--border); font-weight: 700; text-transform: uppercase; font-size: .68rem; letter-spacing: .08em; }
+.admin-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text2); transition: background .15s; }
+.admin-table tr:hover td { background: rgba(67,97,238,0.04); }
+.admin-table tr:last-child td { border-bottom: none; }
+
+.empty-state { text-align: center; padding: 50px 20px; color: var(--muted); }
+.empty-state i { font-size: 2.5rem; margin-bottom: 10px; display: block; opacity: .35; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface);
+  border: 1.5px solid var(--green);
+  border-radius: 12px;
+  padding: 13px 20px;
+  color: var(--green);
+  font-weight: 600;
+  z-index: 9999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all .35s cubic-bezier(.22,.68,0,1.2);
+  font-size: .87rem;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 8px 28px rgba(16,185,129,0.2);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.err { border-color: var(--red); color: var(--red); box-shadow: 0 8px 28px rgba(239,68,68,0.2); }
+
+/* SEL DISPLAY */
+#selDisplay { margin-top: 12px; display: none; }
+
+.mb12 { margin-bottom: 12px; }
+.mb20 { margin-bottom: 20px; }
+.mt16 { margin-top: 16px; }
+
+/* Staggered card entrance */
+.fcard:nth-child(1) { animation-delay: .05s; }
+.fcard:nth-child(2) { animation-delay: .10s; }
+.fcard:nth-child(3) { animation-delay: .15s; }
+.fcard:nth-child(4) { animation-delay: .20s; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div class="typy"><div class="typewriter-wrap"><span id="tw"></span><span id="tw-cursor">|</span></div></div>
+<div id="loginScreen" class="screen active page">
+
+  <div class="login-wrap">
+    <div class="login-promo">
+      <div class="promo-brand">Edu<span>Path</span></div>
+      <div class="promo-tagline">Your personalized gateway to the right career and course — in India or anywhere in the world.</div>
+      <div class="promo-pills">
+        <span class="promo-pill"><i class="bi bi-mortarboard-fill"></i> 6 Career Paths</span>
+        <span class="promo-pill"><i class="bi bi-globe2"></i> 10 Countries</span>
+        <span class="promo-pill"><i class="bi bi-lightning-charge-fill"></i> Recommendation</span>
+      </div>
+    </div>
+    <div class="login-card">
+      <div class="login-heading">Welcome back</div>
+      <div class="login-sub">Sign in to your EduPath account</div>
+      <div class="mb12"><div class="fl">Username</div><input id="lu" class="fcd" placeholder="Enter username"></div>
+      <div class="mb12"><div class="fl">Password</div><input id="lp" class="fcd" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-main mt-3" onclick="doLogin()"><i class="bi bi-arrow-right-circle me-2"></i>Sign In</button>
+      <div id="loginNote" class="hint-box mt-3" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="float-bg" aria-hidden="true">
+  <span class="fi">📚</span>
+  <span class="fi">🎓</span>
+  <span class="fi">✏️</span>
+  <span class="fi">🔬</span>
+  <span class="fi">📐</span>
+  <span class="fi">🧪</span>
+  <span class="fi">💡</span>
+  <span class="fi">📝</span>
+  <span class="fi">🌍</span>
+  <span class="fi">🏆</span>
+  <span class="fi">🧮</span>
+  <span class="fi">📓</span>
+  <span class="fi">⚗️</span>
+  <span class="fi">🔭</span>
+  <span class="fi">🖊️</span>
+</div>
+
+</div>
+
+<!-- ===== FORM ===== -->
+<div id="formScreen" class="screen page" style="flex-direction:column">
+  <div class="topbar">
+    <div class="topbar-brand">Edu<span>Path</span></div>
+    <div class="topbar-actions">
+      <button class="btn-sm" onclick="openAdmin()"><i class="bi bi-shield-lock me-1"></i>Admin</button>
+      <button class="btn-sm danger" onclick="doLogout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+    </div>
+  </div>
+  <div class="form-container">
+    <div class="form-title">Career Recommendation Form</div>
+    <div class="form-sub">Fill in your details and select your interest to get personalized course recommendations</div>
+
+    <div class="fcard">
+      <div class="fcard-title"><i class="bi bi-person-fill"></i>Personal Information</div>
+      <div class="row2 mb12">
+        <div class="fw"><div class="fl">Full Name</div><input id="fName" class="fcd" placeholder="Your full name"></div>
+        <div class="fw"><div class="fl">Email</div><input id="fEmail" class="fcd" type="email" placeholder="email@example.com"></div>
+      </div>
+      <div class="row2">
+        <div class="fw"><div class="fl">Phone Number</div><input id="fPhone" class="fcd" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="fw"><div class="fl">Academic Score (%)</div><input id="fScore" class="fcd" type="number" placeholder="e.g. 85" min="0" max="100"></div>
+      </div>
+    </div>
+
+    <div class="fcard">
+      <div class="fcard-title"><i class="bi bi-bullseye"></i>Career Goal</div>
+      <div class="fw"><div class="fl">What is your career goal?</div><input id="fGoal" class="fcd" placeholder="e.g. Become a Software Engineer / Doctor / Fashion Designer"></div>
+    </div>
+
+    <div class="fcard">
+      <div class="fcard-title"><i class="bi bi-stars"></i>Area of Interest</div>
+      <div class="fl mb-2">Select your primary interest keyword</div>
+      <div class="itag-grid" id="itagGrid">
+        <div class="itag" data-cat="Medical Courses" data-kw="Healthcare" onclick="selInterest(this)"><i class="bi bi-heart-pulse"></i><span>Healthcare</span></div>
+        <div class="itag" data-cat="Medical Courses" data-kw="Clinical Practice" onclick="selInterest(this)"><i class="bi bi-hospital"></i><span>Clinical Practice</span></div>
+        <div class="itag" data-cat="Medical Courses" data-kw="Patient Care" onclick="selInterest(this)"><i class="bi bi-person-heart"></i><span>Patient Care</span></div>
+        <div class="itag" data-cat="Medical Courses" data-kw="Diagnosis" onclick="selInterest(this)"><i class="bi bi-clipboard2-pulse"></i><span>Diagnosis</span></div>
+        <div class="itag" data-cat="Medical Courses" data-kw="Medical Research" onclick="selInterest(this)"><i class="bi bi-eyedropper"></i><span>Medical Research</span></div>
+        <div class="itag" data-cat="Medical Courses" data-kw="Surgery" onclick="selInterest(this)"><i class="bi bi-bandaid"></i><span>Surgery</span></div>
+        <div class="itag" data-cat="Medical Courses" data-kw="Anatomy" onclick="selInterest(this)"><i class="bi bi-activity"></i><span>Anatomy</span></div>
+        <div class="itag" data-cat="Hotel Management Courses" data-kw="Hospitality" onclick="selInterest(this)"><i class="bi bi-building"></i><span>Hospitality</span></div>
+        <div class="itag" data-cat="Hotel Management Courses" data-kw="Tourism" onclick="selInterest(this)"><i class="bi bi-airplane"></i><span>Tourism</span></div>
+        <div class="itag" data-cat="Hotel Management Courses" data-kw="Culinary Arts" onclick="selInterest(this)"><i class="bi bi-cup-hot"></i><span>Culinary Arts</span></div>
+        <div class="itag" data-cat="Hotel Management Courses" data-kw="Event Management" onclick="selInterest(this)"><i class="bi bi-calendar-event"></i><span>Event Management</span></div>
+        <div class="itag" data-cat="Hotel Management Courses" data-kw="Front Office" onclick="selInterest(this)"><i class="bi bi-person-badge"></i><span>Front Office</span></div>
+        <div class="itag" data-cat="B. Tech & Technical Courses" data-kw="Engineering" onclick="selInterest(this)"><i class="bi bi-gear"></i><span>Engineering</span></div>
+        <div class="itag" data-cat="B. Tech & Technical Courses" data-kw="Programming" onclick="selInterest(this)"><i class="bi bi-code-slash"></i><span>Programming</span></div>
+        <div class="itag" data-cat="B. Tech & Technical Courses" data-kw="Artificial Intelligence" onclick="selInterest(this)"><i class="bi bi-cpu"></i><span>Artificial Intelligence</span></div>
+        <div class="itag" data-cat="B. Tech & Technical Courses" data-kw="Data Science" onclick="selInterest(this)"><i class="bi bi-bar-chart"></i><span>Data Science</span></div>
+        <div class="itag" data-cat="B. Tech & Technical Courses" data-kw="Software Development" onclick="selInterest(this)"><i class="bi bi-laptop"></i><span>Software Dev</span></div>
+        <div class="itag" data-cat="B. Tech & Technical Courses" data-kw="Technology" onclick="selInterest(this)"><i class="bi bi-lightning"></i><span>Technology</span></div>
+        <div class="itag" data-cat="Agricultural Courses" data-kw="Farming" onclick="selInterest(this)"><i class="bi bi-tree"></i><span>Farming</span></div>
+        <div class="itag" data-cat="Agricultural Courses" data-kw="Agronomy" onclick="selInterest(this)"><i class="bi bi-flower1"></i><span>Agronomy</span></div>
+        <div class="itag" data-cat="Agricultural Courses" data-kw="Horticulture" onclick="selInterest(this)"><i class="bi bi-flower2"></i><span>Horticulture</span></div>
+        <div class="itag" data-cat="Agricultural Courses" data-kw="Organic Farming" onclick="selInterest(this)"><i class="bi bi-leaf"></i><span>Organic Farming</span></div>
+        <div class="itag" data-cat="Diploma Courses" data-kw="Skill-Based Learning" onclick="selInterest(this)"><i class="bi bi-mortarboard"></i><span>Skill Learning</span></div>
+        <div class="itag" data-cat="Diploma Courses" data-kw="Vocational Education" onclick="selInterest(this)"><i class="bi bi-tools"></i><span>Vocational Ed</span></div>
+        <div class="itag" data-cat="Diploma Courses" data-kw="Certification" onclick="selInterest(this)"><i class="bi bi-patch-check"></i><span>Certification</span></div>
+        <div class="itag" data-cat="Diploma Courses" data-kw="Career-Oriented" onclick="selInterest(this)"><i class="bi bi-briefcase"></i><span>Career-Oriented</span></div>
+        <div class="itag" data-cat="Fashion Designing Courses" data-kw="Fashion Design" onclick="selInterest(this)"><i class="bi bi-scissors"></i><span>Fashion Design</span></div>
+        <div class="itag" data-cat="Fashion Designing Courses" data-kw="Styling" onclick="selInterest(this)"><i class="bi bi-brush"></i><span>Styling</span></div>
+        <div class="itag" data-cat="Fashion Designing Courses" data-kw="Creative Design" onclick="selInterest(this)"><i class="bi bi-palette"></i><span>Creative Design</span></div>
+        <div class="itag" data-cat="Fashion Designing Courses" data-kw="Textile Studies" onclick="selInterest(this)"><i class="bi bi-grid-3x3"></i><span>Textile Studies</span></div>
+      </div>
+      <div id="selDisplay">
+        <span class="kw-badge"><i class="bi bi-check-circle-fill"></i><span id="selKwLabel"></span></span>
+        <span style="font-size:.8rem;color:var(--muted);margin-left:8px">&rarr; Category: <strong id="selCatLabel" style="color:var(--accent)"></strong></span>
+      </div>
+      <div id="engCutoffWrap" class="cutoff-wrap"><div class="fl mt-3">Engineering Cut Off Score</div><input id="engCutoff" class="fcd" type="number" placeholder="Enter cut off"></div>
+      <div id="bioCutoffWrap" class="cutoff-wrap"><div class="fl mt-3">Biology Cut Off Score</div><input id="bioCutoff" class="fcd" type="number" placeholder="Enter cut off"></div>
+    </div>
+
+    <div class="fcard">
+      <div class="fcard-title"><i class="bi bi-geo-alt-fill"></i>Preferred Study Location</div>
+      <div class="loc-tabs">
+        <div class="loc-tab" id="tabIndia" onclick="selLoc('India')"><i class="bi bi-geo-fill"></i>India</div>
+        <div class="loc-tab" id="tabAbroad" onclick="selLoc('Abroad')"><i class="bi bi-globe2"></i>Abroad</div>
+      </div>
+      <div class="country-grid" id="countryGrid">
+        <div class="chip" data-c="Malaysia" onclick="selCountry(this)">🇲🇾 Malaysia</div>
+        <div class="chip" data-c="Singapore" onclick="selCountry(this)">🇸🇬 Singapore</div>
+        <div class="chip" data-c="Russia" onclick="selCountry(this)">🇷🇺 Russia</div>
+        <div class="chip" data-c="UK" onclick="selCountry(this)">🇬🇧 UK</div>
+        <div class="chip" data-c="USA" onclick="selCountry(this)">🇺🇸 USA</div>
+        <div class="chip" data-c="Australia" onclick="selCountry(this)">🇦🇺 Australia</div>
+        <div class="chip" data-c="Canada" onclick="selCountry(this)">🇨🇦 Canada</div>
+        <div class="chip" data-c="Germany" onclick="selCountry(this)">🇩🇪 Germany</div>
+        <div class="chip" data-c="France" onclick="selCountry(this)">🇫🇷 France</div>
+        <div class="chip" data-c="New Zealand" onclick="selCountry(this)">🇳🇿 New Zealand</div>
+      </div>
+    </div>
+    <button class="btn-submit" onclick="submitForm()"><i class="bi bi-rocket-takeoff me-2"></i>Get My Course Recommendations</button>
+  </div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div id="resultsScreen" class="screen page" style="flex-direction:column">
+  <div class="topbar">
+    <div class="topbar-brand">Edu<span>Path</span></div>
+    <div class="topbar-actions">
+      <button class="btn-sm" onclick="showScreen('formScreen')"><i class="bi bi-arrow-left me-1"></i>New Search</button>
+      <button class="btn-sm danger" onclick="doLogout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+    </div>
+  </div>
+  <div class="results-container">
+    <div class="results-hero">
+      <h1>Your <span id="rCat">Recommendations</span></h1>
+      <p>Personalized course database for interest: <strong id="rKw">—</strong></p>
+    </div>
+    <div class="profile-bar" id="profileBar"></div>
+    <div class="main-tabs" id="mainTabs"></div>
+    <div id="indiaPane" class="tab-pane"></div>
+    <div id="abroadPane" class="tab-pane"></div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div class="modal-title"><i class="bi bi-shield-lock me-2" style="color:var(--accent)"></i>Admin — Student Records</div>
+      <button class="btn-sm" onclick="closeAdmin()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="adminContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const INDIA_DATA ={"Medical Courses":{"courses":[{"name":"BDS (Bachelor of Dental Surgery)","eligibility":"12th Pass with PCB + NEET qualification","duration":"5 years"},{"name":"BAMS (Ayurvedic Medicine)","eligibility":"12th Pass with PCB + NEET","duration":"5.5 years"},{"name":"BHMS (Homeopathy)","eligibility":"12th Pass with PCB + NEET","duration":"5.5 years"},{"name":"B.Sc. (Biotechnology)","eligibility":"12th Pass with PCB","duration":"3 years"},{"name":"B.Sc. (Microbiology)","eligibility":"12th Pass with PCB","duration":"3 years"},{"name":"B.Sc. (Zoology/Botany)","eligibility":"12th Pass with PCB","duration":"3 years"},{"name":"B.Sc. (Nursing)","eligibility":"12th Pass with PCB + Entrance Exam","duration":"4 years"},{"name":"Bachelor of Physiotherapy (BPT)","eligibility":"12th Pass with PCB","duration":"4.5 years"},{"name":"B. Pharm (Bachelor of Pharmacy)","eligibility":"12th Pass with PCB","duration":"4 years"},{"name":"BMLT (Bachelor in Medical Lab Technology)","eligibility":"12th Pass with PCB","duration":"3 years"}],"unis":[{"institute":"All India Institute of Medical Sciences","course":"MBBS, B.Sc. Nursing","location":"New Delhi"},{"institute":"Christian Medical College","course":"MBBS, B.Sc. Medical courses","location":"Vellore"},{"institute":"Maulana Azad Medical College","course":"MBBS","location":"New Delhi"},{"institute":"Armed Forces Medical College","course":"MBBS","location":"Pune"},{"institute":"Kasturba Medical College","course":"MBBS","location":"Manipal"},{"institute":"Banaras Hindu University","course":"BAMS, B.Sc. Science programs","location":"Varanasi"},{"institute":"Jamia Hamdard University","course":"B.Pharm, B.Sc. Life Sciences","location":"New Delhi"},{"institute":"Lovely Professional University (LPU)","course":"B.Sc. Biotechnology, B.Pharm, BPT","location":"Phagwara, Punjab"},{"institute":"SRM Institute of Science and Technology","course":"B.Sc. Medical, Nursing, Biotechnology","location":"Chennai"},{"institute":"Amity University","course":"B.Sc. Biotechnology, Microbiology","location":"Noida"}],"exams":[{"name":"NEET-UG","body":"National Testing Agency (NTA)","eligibility":"12th Pass with PCB","period":"Dec to Jan","date":"May"},{"name":"LPUNEST","body":"Lovely Professional University","eligibility":"12th Pass with PCB","period":"Oct to Jan","date":"Jan to Feb"},{"name":"AIIMS Nursing","body":"AIIMS","eligibility":"12th Pass with PCB + Entrance","period":"March to April","date":"June"},{"name":"CUET","body":"National Testing Agency","eligibility":"12th Pass","period":"Feb to March","date":"May"}],"careers":["Doctor (MBBS, BDS)","Pharmacist","Biotechnologist","Medical Lab Technologist","Research Scientist","Nurse","Physiotherapist","Microbiologist","Geneticist","Healthcare Analyst"],"description":"After completing biology courses after 12th, you can pursue careers in healthcare, life sciences, diagnostics, and research."},"Hotel Management Courses":{"courses":[{"name":"Bachelor of Hotel Management (BHM)","eligibility":"12th Pass in any stream","duration":"3-4 years"},{"name":"B.Sc. in Hospitality and Hotel Administration","eligibility":"12th Pass in any stream","duration":"3 years"},{"name":"BBA in Hotel Management","eligibility":"12th Pass in any stream","duration":"3 years"},{"name":"Diploma in Hotel Management After 12th","eligibility":"12th Pass in any stream","duration":"1-3 years"},{"name":"Certificate Courses in Hotel Management","eligibility":"10th or 12th Pass","duration":"6 months – 1 year"}],"unis":[{"institute":"Institute of Hotel Management (IHM) Delhi","course":"B.Sc. in Hospitality and Hotel Administration","location":"New Delhi"},{"institute":"Institute of Hotel Management (IHM) Mumbai","course":"B.Sc. in Hospitality and Hotel Administration","location":"Mumbai"},{"institute":"Welcomgroup Graduate School of Hotel Administration (WGSHA)","course":"BHM","location":"Manipal"},{"institute":"Lovely Professional University (LPU)","course":"Bachelor of Hotel Mgt and Catering Technology (BHMCT), B.Sc. (Airlines, Tourism and Hospitality)","location":"Phagwara, Punjab"},{"institute":"Christ University","course":"BBA in Hotel Management","location":"Bengaluru"},{"institute":"SRM Institute of Hotel Management","course":"B.Sc. in Hospitality and Hotel Administration","location":"Chennai"},{"institute":"Oberoi Centre of Learning and Development (OCLD)","course":"Diploma in Hotel Management","location":"Multiple Locations"},{"institute":"Amity School of Hospitality","course":"BHM","location":"Noida"}],"exams":[{"name":"National Council for Hotel Management Joint Entrance Exam (NCHM JEE)","body":"NTA (National Testing Agency)","eligibility":"12th Pass in any stream","period":"January – March","date":"April"},{"name":"AIHMCT WAT","body":"Army Institute of Hotel Management","eligibility":"12th Pass in any stream","period":"March – April","date":"May"},{"name":"Oberoi STEP","body":"Oberoi Group","eligibility":"12th Pass in any stream","period":"February – April","date":"May"},{"name":"LPUNEST (Hotel Management)","body":"Lovely Professional University","eligibility":"12th Pass in any stream","period":"October – January","date":"January – February"}],"careers":["Hotel Manager","Front Office Executive","Food and Beverage Manager","Chef","Housekeeping Manager","Travel Consultant","Event Manager","Resort Manager","Cruise Line Staff"],"description":"Hotel management opens doors to exciting career opportunities in the hospitality and tourism industry worldwide."},"B. Tech & Technical Courses":{"courses":[{"name":"B.Tech in Computer Science and Engineering","eligibility":"12th Pass with PCM; Qualifying Entrance Exam (e.g., JEE Main)","duration":"4 years"},{"name":"B.Tech in Mechanical Engineering","eligibility":"12th Pass with PCM; Qualifying Entrance Exam","duration":"4 years"},{"name":"B.Tech in Electronics and Communication Engineering","eligibility":"12th Pass with PCM; Qualifying Entrance Exam","duration":"4 years"},{"name":"B.Tech in Civil Engineering","eligibility":"12th Pass with PCM; Qualifying Entrance Exam","duration":"4 years"},{"name":"B.Tech in Artificial Intelligence and Data Science","eligibility":"12th Pass with PCM; Qualifying Entrance Exam","duration":"4 years"},{"name":"B.Tech in Biotechnology","eligibility":"12th Pass with PCM or PCB; Qualifying Entrance Exam","duration":"4 years"},{"name":"Diploma in Engineering (Polytechnic)","eligibility":"10th or 12th Pass","duration":"3 years"},{"name":"B.Sc. in Information Technology","eligibility":"12th Pass with PCM","duration":"3 years"}],"unis":[{"institute":"Indian Institute of Technology (IIT) Bombay","course":"B.Tech in Various Specializations","location":"Mumbai"},{"institute":"Indian Institute of Technology (IIT) Delhi","course":"B.Tech in Various Specializations","location":"New Delhi"},{"institute":"Indian Institute of Technology (IIT) Madras","course":"B.Tech in Various Specializations","location":"Chennai"},{"institute":"National Institute of Technology (NIT) Trichy","course":"B.Tech in Various Specializations","location":"Tiruchirappalli"},{"institute":"Vellore Institute of Technology (VIT)","course":"B.Tech in Computer Science, AI & ML, Mechanical, etc.","location":"Vellore"},{"institute":"Lovely Professional University (LPU)","course":"B.Tech in Computer Science, Civil, Mechanical, etc.","location":"Phagwara, Punjab"},{"institute":"Delhi Technological University (DTU)","course":"B.Tech in Various Specializations","location":"New Delhi"},{"institute":"SRM Institute of Science and Technology","course":"B.Tech in Various Specializations","location":"Chennai"}],"exams":[{"name":"Joint Entrance Examination (JEE) Main","body":"National Testing Agency (NTA)","eligibility":"12th Pass with PCM","period":"November – December","date":"January & April"},{"name":"JEE Advanced","body":"IITs","eligibility":"Top qualifiers of JEE Main","period":"May","date":"June"},{"name":"BITSAT","body":"BITS Pilani","eligibility":"12th Pass with PCM; Minimum 75% Aggregate","period":"January – March","date":"May"},{"name":"VITEEE","body":"Vellore Institute of Technology","eligibility":"12th Pass with PCM/Biology","period":"November – March","date":"April"},{"name":"SRMJEEE","body":"SRM Institute of Science and Technology","eligibility":"12th Pass with PCM/Biology","period":"November – March","date":"April"},{"name":"LPUNEST","body":"Lovely Professional University","eligibility":"12th Pass with PCM","period":"October – January","date":"January – February"}],"careers":["Software Engineer","Mechanical Engineer","Electronics Engineer","Civil Engineer","Data Scientist","AI & ML Engineer","Network Engineer","Cybersecurity Expert"],"description":"Engineering and technical courses provide pathways to high-demand careers in technology and industry."},"Agricultural Courses":{"courses":[{"name":"Bachelor of Science (B.Sc.) in Agriculture","eligibility":"12th Pass with Science (PCM/PCB)","duration":"4 years"},{"name":"Bachelor of Science (B.Sc.) in Horticulture","eligibility":"12th Pass with Science","duration":"4 years"},{"name":"Bachelor of Science (B.Sc.) in Forestry","eligibility":"12th Pass with Science","duration":"4 years"},{"name":"Bachelor of Technology (B.Tech) in Agricultural Engineering","eligibility":"12th Pass with PCM; qualifying entrance exam","duration":"4 years"},{"name":"Diploma in Agriculture After 12th","eligibility":"12th Pass (Science/Commerce/Arts)","duration":"2–3 years"},{"name":"Diploma in Horticulture","eligibility":"12th Pass","duration":"2 years"},{"name":"Diploma in Organic Farming","eligibility":"12th Pass","duration":"1–2 years"}],"unis":[{"institute":"Indian Agricultural Research Institute (IARI)","course":"B.Sc. & M.Sc. in Agriculture","location":"New Delhi"},{"institute":"Punjab Agricultural University (PAU)","course":"B.Sc. in Agriculture, Diploma in Agriculture After 12th","location":"Ludhiana, Punjab"},{"institute":"Tamil Nadu Agricultural University (TNAU)","course":"B.Tech in Agricultural Engineering, B.Sc. in Horticulture","location":"Coimbatore, Tamil Nadu"},{"institute":"Lovely Professional University (LPU)","course":"B.Sc. in Agriculture","location":"Phagwara, Punjab"},{"institute":"Govind Ballabh Pant University of Agriculture & Technology","course":"B.Sc. in Agriculture, B.Tech in Agriculture","location":"Pantnagar, Uttarakhand"}],"exams":[{"name":"Indian Council of Agricultural Research All India Entrance Examination (ICAR AIEEA)","body":"ICAR","eligibility":"12th Pass with Science (PCB/PCM)","period":"June"},{"name":"National Council for Hotel Management Joint Entrance Examination (NCHM JEE 2025)","body":"NTA","eligibility":"12th Pass in any stream","period":"April"},{"name":"Lovely Professional University National Entrance and Scholarship Test LPUNEST","body":"LPU","eligibility":"12th Pass with Science (PCB/PCM)","period":"January – February"}],"careers":["Agricultural Scientist","Agronomist","Farm Manager","Horticulturist","Agricultural Engineer","Entrepreneur in Agribusiness"],"description":"Agriculture graduates can explore diverse career paths in both the private and public sectors."},"Diploma Courses":{"courses":[{"name":"Diploma in Banking and Finance","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in Financial Accounting","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in Business Management","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in E-Commerce","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in Retail Management","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in Marketing Management","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in Taxation","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in International Business","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in Human Resource Management","eligibility":"12th Pass in Commerce","duration":"1 Year"},{"name":"Diploma in Hotel Management","eligibility":"12th Pass in Any Stream","duration":"1-2 Years"}],"unis":[{"institute":"Lovely Professional University (LPU)","course":"Diploma in Business Administration (DBA)","location":"Punjab"},{"institute":"Indian Institute of Banking & Finance","course":"Diploma in Banking & Finance","location":"Mumbai"},{"institute":"National Institute of Retail Management","course":"Diploma in Retail Management","location":"Multiple Locations"},{"institute":"Indira Gandhi National Open University (IGNOU)","course":"DBPOFA : Diploma in Business Process Outsourcing – Finance and Accounting","location":"Nationwide"},{"institute":"Symbiosis Centre for Distance Learning","course":"Diploma in Business Management, Human Resource Management","location":"Pune"}],"exams":[],"careers":["Bank Executive","Loan Officer","Financial Analyst","Accountant","Tax Consultant","Business Development Executive","Digital Marketer","Export-Import Executive"],"description":"Diploma courses provide quick skill-based entry into the job market with practical, industry-ready training."},"Fashion Designing Courses":{"courses":[{"name":"Bachelor of Design (B.Des.) in Fashion Design","eligibility":"12th Pass in any stream","duration":"4 years"},{"name":"B.Sc. in Fashion Design","eligibility":"12th Pass in any stream","duration":"3 years"},{"name":"B.A. in Fashion Design","eligibility":"12th Pass in any stream","duration":"3 years"},{"name":"B.Voc in Fashion Design and Garment Technology","eligibility":"12th Pass in any stream","duration":"3 years"},{"name":"Diploma in Fashion Designing","eligibility":"10th or 12th Pass (depending on the institute)","duration":"1-2 years"},{"name":"Certificate Course in Fashion Design","eligibility":"10th or 12th Pass","duration":"6 months–1 year"}],"unis":[{"institute":"National Institute of Fashion Technology (NIFT)","course":"B.Des. in Fashion Design","location":"Multiple Locations"},{"institute":"National Institute of Design (NID)","course":"B.Des. in Textile/Fashion Design","location":"Ahmedabad, etc."},{"institute":"Pearl Academy","course":"B.A. (Hons) Fashion Design","location":"Delhi, Mumbai"},{"institute":"Lovely Professional University (LPU)","course":"B.Design (Fashion)/ B.Sc. (Fashion Design)","location":"Phagwara, Punjab"},{"institute":"JD Institute of Fashion Technology","course":"Diploma/B.Sc. in Fashion Design","location":"Pan India"},{"institute":"Vogue Institute of Art and Design","course":"B.Sc. in Fashion and Apparel Design","location":"Bangalore"}],"exams":[{"name":"NIFT Entrance Exam","body":"National Institute of Fashion Technology","eligibility":"12th Pass in any stream","period":"November to December","date":"February"},{"name":"NID DAT","body":"National Institute of Design","eligibility":"12th Pass","period":"October to December","date":"January"},{"name":"UCEED","body":"IIT Bombay","eligibility":"12th Pass with Science Stream","period":"October to November","date":"January"},{"name":"Pearl Academy Entrance","body":"Pearl Academy","eligibility":"12th Pass in any stream","period":"Multiple Cycles","date":"Multiple Dates"},{"name":"LPUNEST","body":"Lovely Professional University","eligibility":"12th Pass in any stream","period":"Multiple Cycles","date":"Ongoing"}],"careers":["Fashion Designer","Textile Designer","Fashion Illustrator","Fashion Merchandiser","Fashion Stylist","Apparel Production Manager","Fashion Blogger","Costume Designer","Boutique Owner"],"description":"Fashion design education opens creative career paths in India's booming textile and fashion industry."}};
+const ABROAD_DATA ={"Malaysia":{"medical":{"courses":[{"name":"MBBS / MD","eligibility":"12th PCB + NEET (for Indian students)","duration":"5 years"},{"name":"BDS (Dental)","eligibility":"12th PCB + NEET","duration":"5 years"},{"name":"Bachelor of Pharmacy (B.Pharm)","eligibility":"12th PCB","duration":"4 years"},{"name":"Bachelor of Nursing","eligibility":"12th PCB","duration":"4 years"},{"name":"Bachelor of Physiotherapy (BPT)","eligibility":"12th PCB","duration":"4 years"},{"name":"Medical Laboratory Technology (MLT)","eligibility":"12th PCB","duration":"3–4 years"},{"name":"Biomedical Science","eligibility":"12th PCB","duration":"3 years"}],"unis":[{"name":"University of Malaya (UM)","course":"MBBS, Biomedical, Life Sciences","location":"Kuala Lumpur"},{"name":"International Medical University (IMU)","course":"MBBS, BDS, Pharmacy","location":"Kuala Lumpur"},{"name":"Monash University Malaysia","course":"MBBS, Biomedical Sciences","location":"Selangor"},{"name":"Taylor's University","course":"MBBS, Biomedical Science","location":"Subang Jaya"},{"name":"MAHSA University","course":"MBBS, Nursing, Pharmacy","location":"Kuala Lumpur"},{"name":"AIMST University","course":"MBBS, B.Pharm, Biotechnology","location":"Kedah"},{"name":"UCSI University","course":"Biomedical, Nursing, Life Sciences","location":"Kuala Lumpur"},{"name":"Manipal University College Malaysia (MUCM)","course":"MBBS","location":"Melaka"}]},"hotel":{"courses":[{"name":"Bachelor of Hotel Management (BHM)","eligibility":"12th Pass (any stream)","duration":"3–4 years"},{"name":"Bachelor of Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"BBA in Hotel & Tourism Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of Hospitality & Tourism Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Diploma in Hotel Management","eligibility":"12th Pass","duration":"1–3 years"},{"name":"Certificate Courses in Hospitality Management","eligibility":"10th or 12th Pass","duration":"months – 1 year"}],"unis":[{"name":"Taylor's University","course":"Bachelor of Hospitality Management","location":"Subang Jaya"},{"name":"UCSI University","course":"Bachelor of Hospitality Management","location":"Kuala Lumpur"},{"name":"Management & Science University (MSU)","course":"Bachelor of Hospitality & Tourism","location":"Shah Alam"},{"name":"Sunway University","course":"Bachelor of Hospitality Management","location":"Selangor"},{"name":"INTI International University","course":"BBA in Hospitality Management","location":"Negeri Sembilan"},{"name":"SEGi University","course":"Bachelor of Hospitality Management","location":"Kota Damansara"},{"name":"Limkokwing University","course":"Hospitality & Tourism Management","location":"Cyberjaya"},{"name":"HELP University","course":"Tourism & Hospitality Management","location":"Kuala Lumpur"},{"name":"Berjaya University College","course":"Bachelor of Hospitality Management","location":"Kuala Lumpur"}],"costs":[{"item":"Tuition Fees","cost":"USD 3,000 – 8,000 / year"},{"item":"Living Expenses","cost":"USD 300 – 500 / month"},{"item":"Hostel","cost":"USD 100 – 250 / month"},{"item":"Total Cost","cost":"₹8 – 15 lakhs (3 years)"}]},"btech":{"courses":[{"name":"Bachelor of Engineering (Computer Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Mechanical Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Electrical & Electronics Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Civil Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Artificial Intelligence / Data Science)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Biotechnology)","eligibility":"12th Pass with PCM / PCB","duration":"4 years"},{"name":"Diploma in Engineering (Polytechnic)","eligibility":"10th or 12th Pass","duration":"3 years"},{"name":"B.Sc. in Information Technology / Computer Science","eligibility":"12th Pass with PCM","duration":"3 years"}],"unis":[{"name":"Universiti Malaya (UM)","course":"BE – CSE, Mechanical, Electrical, Civil","location":"Kuala Lumpur"},{"name":"Universiti Teknologi Malaysia (UTM)","course":"BE – Various Engineering Streams","location":"Johor Bahru"},{"name":"Universiti Putra Malaysia (UPM)","course":"BE – Mechanical, Electrical, Biotechnology","location":"Selangor"},{"name":"Universiti Sains Malaysia (USM)","course":"BE – Electronics, Computer Engineering","location":"Penang"},{"name":"Taylor's University","course":"BE – Computer, Electrical, Mechanical","location":"Subang Jaya"},{"name":"Monash University (Malaysia Campus)","course":"BE – Engineering Specializations","location":"Selangor"},{"name":"Sunway University","course":"BE – Computer Science, IT","location":"Selangor"},{"name":"INTI International University","course":"BE – Electrical, Mechanical, IT","location":"Nilai"},{"name":"UCSI University","course":"BE – Civil, Electrical, Mechanical","location":"Kuala Lumpur"}],"costs":[{"item":"Tuition Fees","cost":"MYR 25,000 – 50,000 / year"},{"item":"Living Expenses","cost":"MYR 1,200 – 2,000 / month"},{"item":"Hostel / Rent","cost":"MYR 500 – 1,000 / month"},{"item":"Total Cost","cost":"₹12 – 20 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"Bachelor of Science (B.Sc.) in Agriculture","eligibility":"12th pass / Pre-University with Science (Biology preferred)","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Agribusiness","eligibility":"12th pass with Science / Commerce","duration":"3–4 Years"},{"name":"Bachelor of Science (B.Sc.) in Horticulture","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Plantation Management","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Engineering (B.Eng.) in Agricultural Engineering","eligibility":"12th pass with PCM","duration":"4 Years"},{"name":"Diploma in Agriculture","eligibility":"10+2 pass (any stream, Science preferred)","duration":"2–3 Years"}],"unis":[{"name":"Universiti Putra Malaysia (UPM)","course":"B.Sc. Agriculture, Agribusiness, Horticulture, M.Sc.","location":"Serdang"},{"name":"Universiti Malaysia Sabah (UMS)","course":"B.Sc. Agriculture, Plantation Science","location":"Sabah"},{"name":"Universiti Malaysia Kelantan (UMK)","course":"Agribusiness, Agro-Entrepreneurship","location":"Kelantan"},{"name":"Universiti Teknologi MARA (UiTM)","course":"B.Sc. Plantation & Agrotechnology","location":"Selangor"},{"name":"Universiti Sains Malaysia (USM)","course":"Environmental & Agricultural Sciences","location":"Penang"},{"name":"INTI International University","course":"Agribusiness & Related Programs","location":"Negeri Sembilan"}]},"diploma":{"courses":[{"name":"Diploma in Business Administration","eligibility":"12th pass (Any stream)","duration":"2–3 Years"},{"name":"Diploma in Accounting","eligibility":"12th pass (Commerce preferred)","duration":"2–3 Years"},{"name":"Diploma in Banking & Finance","eligibility":"12th pass (Commerce preferred)","duration":"2–3 Years"},{"name":"Diploma in Financial Management","eligibility":"12th pass (Commerce)","duration":"2–3 Years"},{"name":"Diploma in Marketing Management","eligibility":"12th pass","duration":"2–3 Years"},{"name":"Diploma in Human Resource Management","eligibility":"12th pass","duration":"2–3 Years"},{"name":"Diploma in International Business","eligibility":"12th pass","duration":"2–3 Years"},{"name":"Diploma in E-Commerce / Digital Business","eligibility":"12th pass","duration":"2–3 Years"},{"name":"Diploma in Retail Management","eligibility":"12th pass","duration":"2–3 Years"},{"name":"Diploma in Hotel & Tourism Management","eligibility":"12th pass (Any stream)","duration":"2–3 Years"}],"unis":[{"name":"Universiti Teknologi MARA (UiTM)","course":"Diploma in Business, Accounting","location":"Selangor"},{"name":"Taylor's University","course":"Diploma in Business, Accounting, Hospitality","location":"Subang Jaya"},{"name":"Sunway College","course":"Diploma in Business Administration","location":"Selangor"},{"name":"INTI International College","course":"Diploma in Business, Accounting","location":"Negeri Sembilan"},{"name":"SEGi University & Colleges","course":"Diploma in Business, HR, Marketing","location":"Multiple Locations"},{"name":"HELP University","course":"Diploma in Business, Management","location":"Kuala Lumpur"}]},"fashion":{"courses":[{"name":"Bachelor of Design (B.Des.) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"3–4 Years"},{"name":"Bachelor of Arts (B.A.) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Bachelor of Arts (B.A.) in Fashion & Textile Design","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Bachelor of Fashion Design & Technology","eligibility":"12th pass (Any stream)","duration":"3–4 Years"},{"name":"Diploma in Fashion Design","eligibility":"10th / 12th pass","duration":"2–3 Years"},{"name":"Diploma in Fashion Merchandising","eligibility":"12th pass","duration":"2 Years"},{"name":"Certificate in Fashion Design","eligibility":"10th / 12th pass","duration":"6 Months – 1 Year"}],"unis":[{"name":"Limkokwing University of Creative Technology","course":"B.A. Fashion Design, Diploma Fashion Design","location":"Cyberjaya"},{"name":"Taylor's University","course":"Fashion Design Technology, Diploma in Fashion","location":"Subang Jaya"},{"name":"INTI International University","course":"Fashion Design, Creative Design","location":"Negeri Sembilan"},{"name":"SEGi University","course":"Diploma & Degree in Fashion Design","location":"Multiple Locations"},{"name":"UCSI University","course":"Fashion Design & Visual Arts","location":"Kuala Lumpur"},{"name":"Raffles University (Malaysia)","course":"Fashion Design & Business","location":"Johor"}]}},"Singapore":{"medical":{"courses":[{"name":"MBBS / MD","eligibility":"12th PCB + very high marks + interview","duration":"5 years"},{"name":"Bachelor of Dental Surgery (BDS)","eligibility":"12th PCB","duration":"4–5 years"}],"unis":[{"name":"National University of Singapore (NUS)","course":"MBBS, Life Sciences, Pharmacy","location":"Singapore"},{"name":"Nanyang Technological University (NTU)","course":"Biological Sciences, Biotechnology","location":"Singapore"},{"name":"Duke-NUS Medical School","course":"MD (Postgraduate medicine)","location":"Singapore"},{"name":"Singapore Management University (SMU)","course":"Healthcare analytics (limited bio)","location":"Singapore"},{"name":"Singapore Institute of Technology (SIT)","course":"Allied health, Nursing","location":"Singapore"},{"name":"James Cook University (Singapore)","course":"Biomedical Science","location":"Singapore"},{"name":"PSB Academy (with partner universities)","course":"Life Sciences, Biomedical","location":"Singapore"}]},"hotel":{"courses":[{"name":"Bachelor of Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of Hotel & Tourism Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"BA (Hons) International Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3–4 years"},{"name":"BBA in Hospitality & Tourism Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Diploma in Hotel Management","eligibility":"12th Pass","duration":"1–2 years"},{"name":"Advanced Diploma in Hospitality","eligibility":"12th Pass","duration":"1–2 years"},{"name":"Certificate in Hotel & Hospitality Management","eligibility":"10th or 12th Pass","duration":"6 months – 1 year"}],"unis":[{"name":"James Cook University (Singapore Campus)","course":"Bachelor of Hospitality & Tourism Management","location":"Singapore"},{"name":"SHATEC (Singapore Hotel Association)","course":"Diploma / Degree in Hospitality Management","location":"Singapore"},{"name":"PSB Academy","course":"BA / BSc Hospitality & Tourism Management","location":"Singapore"},{"name":"Kaplan Singapore","course":"BA (Hons) Hospitality & Tourism","location":"Singapore"},{"name":"MDIS (Management Development Institute of Singapore)","course":"BSc / BA Hospitality Management","location":"Singapore"},{"name":"SIM Global Education","course":"Hospitality & Tourism (UK partner degrees)","location":"Singapore"},{"name":"ERC Institute","course":"Diploma & Degree in Hotel Management","location":"Singapore"},{"name":"Dimensions International College","course":"Diploma in Hospitality Management","location":"Singapore"}],"costs":[{"item":"Tuition Fees","cost":"SGD 18,000 – 35,000 / year"},{"item":"Living Expenses","cost":"SGD 1,000 – 1,500 / month"},{"item":"Hostel / Rent","cost":"SGD 600 – 1,200 / month"},{"item":"Total Cost","cost":"₹20 – 30 lakhs (full degree)"}]},"btech":{"courses":[{"name":"Bachelor of Engineering (Computer Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Mechanical Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Electrical & Electronics Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Civil Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Artificial Intelligence / Data Science)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Biomedical / Biotechnology)","eligibility":"12th Pass with PCM / PCB","duration":"4 years"},{"name":"B.Sc. in Computer Science / Information Technology","eligibility":"12th Pass with PCM","duration":"3 years"},{"name":"Diploma in Engineering / IT","eligibility":"10th or 12th Pass","duration":"2–3 years"}],"unis":[{"name":"National University of Singapore (NUS)","course":"B.Eng – CSE, Mechanical, Electrical, Civil, AI","location":"Singapore"},{"name":"Nanyang Technological University (NTU)","course":"B.Eng – Engineering Specializations","location":"Singapore"},{"name":"Singapore University of Technology and Design (SUTD)","course":"B.Eng – Engineering & Design","location":"Singapore"},{"name":"Singapore Institute of Technology (SIT)","course":"Engineering & Applied Sciences","location":"Singapore"},{"name":"James Cook University (Singapore)","course":"BSc Computer Science, IT","location":"Singapore"},{"name":"PSB Academy","course":"Engineering (UK / Australia partner degrees)","location":"Singapore"},{"name":"Kaplan Singapore","course":"Computing & Engineering (UK partner degrees)","location":"Singapore"},{"name":"MDIS Singapore","course":"Engineering & IT Programs","location":"Singapore"}],"costs":[{"item":"Tuition Fees (Public Univ.)","cost":"SGD 18,000 – 25,000 / year"},{"item":"Tuition Fees (Private Univ.)","cost":"SGD 20,000 – 35,000 / year"},{"item":"Living Expenses","cost":"SGD 1,000 – 1,500 / month"},{"item":"Hostel / Rent","cost":"SGD 600 – 1,200 / month"},{"item":"Total Cost","cost":"₹30 – 45 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"Bachelor of Science (B.Sc.) in Environmental Science (Agriculture-related)","eligibility":"12th pass with Science (Biology preferred)","duration":"3–4 Years"},{"name":"Bachelor of Science (B.Sc.) in Food Science & Technology","eligibility":"12th pass with Science (PCB)","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Agribusiness / Food Business Management","eligibility":"12th pass (Science/Commerce)","duration":"3–4 Years"},{"name":"Bachelor of Engineering (B.Eng.) in Biological / Agricultural Engineering","eligibility":"12th pass with PCM","duration":"4 Years"},{"name":"Diploma in Agri-Food & Sustainability","eligibility":"10+2 pass","duration":"2–3 Years"},{"name":"Diploma in Food Technology","eligibility":"10+2 pass","duration":"2–3 Years"}],"unis":[{"name":"National University of Singapore (NUS)","course":"Food Science, Environmental Science, Life Sciences","location":"Singapore"},{"name":"Nanyang Technological University (NTU)","course":"Biological Engineering, Environmental Engineering","location":"Singapore"},{"name":"Singapore Institute of Technology (SIT)","course":"Sustainable Food Systems, Applied Biology","location":"Singapore"},{"name":"Singapore University of Social Sciences (SUSS)","course":"Agribusiness, Food Business Management","location":"Singapore"},{"name":"Temasek Polytechnic","course":"Diploma in Food Science & Nutrition","location":"Singapore"},{"name":"Ngee Ann Polytechnic","course":"Diploma in Agri-Food Innovation & Sustainability","location":"Singapore"},{"name":"Republic Polytechnic","course":"Diploma in Environmental & Marine Sciences","location":"Singapore"}]},"diploma":{"courses":[{"name":"Diploma in Business Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"},{"name":"Diploma in Banking & Finance","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma in Accounting","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma in Marketing Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Human Resource Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in International Business","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in E-Commerce / Digital Business","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Retail & Supply Chain Management","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in Hotel & Hospitality Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"},{"name":"Diploma in Tourism Management","eligibility":"12th pass (Any stream)","duration":"1 Year"}],"unis":[{"name":"Ngee Ann Polytechnic","course":"Business, Accounting, Hospitality","location":"Singapore"},{"name":"Temasek Polytechnic","course":"Business Management, Marketing","location":"Singapore"},{"name":"Republic Polytechnic","course":"Business, Supply Chain, Tourism","location":"Singapore"},{"name":"Singapore Polytechnic","course":"Banking & Finance, Business Admin","location":"Singapore"},{"name":"PSB Academy","course":"Business, Accounting, HR","location":"Singapore"},{"name":"Kaplan Singapore","course":"Business, Finance, Marketing","location":"Singapore"}]},"fashion":{"courses":[{"name":"Bachelor of Arts (BA) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"3–4 Years"},{"name":"Bachelor of Arts (BA) in Fashion Communication / Fashion Marketing","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Bachelor of Design (B.Des.) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"3–4 Years"},{"name":"Diploma in Fashion Design","eligibility":"10th / 12th pass","duration":"1–2 Years"},{"name":"Diploma in Fashion Business & Marketing","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in Apparel & Textile Design","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Certificate Course in Fashion Design / Styling","eligibility":"10th / 12th pass","duration":"6 Months – 1 Year"}],"unis":[{"name":"LASALLE College of the Arts","course":"BA (Hons) Fashion Design","location":"Singapore"},{"name":"Nanyang Academy of Fine Arts (NAFA)","course":"BA (Hons) Fashion Design & Textiles","location":"Singapore"},{"name":"Raffles College of Higher Education","course":"BA (Hons) Fashion Design / Marketing","location":"Singapore"},{"name":"MDIS (Management Development Institute of Singapore)","course":"Diploma in Fashion & Apparel Design","location":"Singapore"},{"name":"James Cook University (Singapore Campus)","course":"Fashion Business / Creative Industries","location":"Singapore"},{"name":"PSB Academy","course":"Diploma in Design & Creative Arts","location":"Singapore"}]}},"Russia":{"medical":{"courses":[{"name":"MBBS (General Medicine)","eligibility":"12th Pass with PCB + NEET (for Indian practice)","duration":"6 years"},{"name":"Dentistry (BDS equivalent)","eligibility":"12th Pass with PCB","duration":"5 years"},{"name":"Pharmacy (B.Pharm)","eligibility":"12th Pass with PCB","duration":"4 years"},{"name":"B.Sc. Biotechnology","eligibility":"12th Pass with PCB","duration":"4 years"},{"name":"B.Sc. Microbiology","eligibility":"12th Pass with PCB","duration":"4 years"},{"name":"B.Sc. Zoology / Botany / Life Sciences","eligibility":"12th Pass with PCB","duration":"4 years"},{"name":"B.Sc. Nursing","eligibility":"12th Pass with PCB","duration":"4 years"},{"name":"Bachelor of Physiotherapy (BPT)","eligibility":"12th Pass with PCB","duration":"4–4.5 years"},{"name":"Medical Laboratory Technology","eligibility":"12th Pass with PCB","duration":"4 years"}],"unis":[{"name":"NEET-UG","course":"NTA (India)","location":"12th Pass with PCB"},{"name":"University Admission Docs","course":"Russian Universities","location":"12th Pass"},{"name":"Russian Language Prep (optional)","course":"Russian Ministry of Education","location":"No Russian required"}]},"hotel":{"courses":[{"name":"University Entrance / Interview","eligibility":"Individual Universities","duration":"12th Pass"},{"name":"English Proficiency (IELTS optional)","eligibility":"University / Testing Agency","duration":"Basic English"},{"name":"Russian Language Preparatory Course","eligibility":"University","duration":"Optional (1 year)"}],"unis":[{"name":"Tuition Fees","course":"USD 2,000 – 4,500 / year","location":""},{"name":"Hostel","course":"USD 300 – 600 / year","location":""},{"name":"Living Expenses","course":"USD 100 – 200 / month","location":""},{"name":"Total Cost","course":"₹10 – 15 lakhs (4 years)","location":""}],"costs":[{"item":"University Admission","cost":"Individual Universities"},{"item":"Entrance Test / Interview","cost":"University"},{"item":"Preparatory Course (Foundation Year)","cost":"University"},{"item":"English Language Proof","cost":"University"}]},"btech":{"courses":[{"name":"Tuition Fees","eligibility":"USD 3,000 – 6,000 / year","duration":""},{"name":"Living Expenses","eligibility":"USD 150 – 300 / month","duration":""},{"name":"Hostel","eligibility":"USD 30 – 80 / month","duration":""},{"name":"Total Cost","eligibility":"₹10 – 18 lakhs (full degree)","duration":""}],"unis":[{"name":"Direct University Admission","course":"Russian Universities","location":"12th pass with Science"},{"name":"Preparatory Faculty (Podfak)","course":"University","location":"Russian language + basic sciences"},{"name":"English / Russian Medium","course":"University","location":"English available (Russian preferred)"}],"costs":[]},"agriculture":{"courses":[],"unis":[]},"diploma":{"courses":[],"unis":[]},"fashion":{"courses":[],"unis":[]}},"UK":{"medical":{"courses":[{"name":"MBBS / Medicine (MBBS/MBChB)","eligibility":"12th Pass with PCB (equivalent UK entry; usually A-Levels/IB) + UCAT/BMAT","duration":"5-6 years"},{"name":"B.Sc. Biomedical Sciences / Biology","eligibility":"12th Pass + UCAS or equivalent","duration":"3 years"},{"name":"B.Sc. Nursing","eligibility":"12th Pass (Science) + UCAS","duration":"3-4 years"},{"name":"B.Sc. Pharmacy","eligibility":"12th Pass + UCAS","duration":"4 years"},{"name":"B.Sc. Physiotherapy","eligibility":"12th Pass + UCAS","duration":"3-4 years"},{"name":"B.Sc. Microbiology/Genetics","eligibility":"12th Pass + UCAS","duration":"3 years"}],"unis":[{"name":"Imperial College London","course":"MBBS / Medicine; Biomedical Science","location":"London"},{"name":"Queen Mary University of London (Barts)","course":"MBBS; Dentistry; Biomedical Sciences","location":"London"},{"name":"St George's, University of London","course":"MBBS / Medicine","location":"London"},{"name":"King's College London","course":"MBBS; Nursing & Health Sciences","location":"London"},{"name":"University College London (UCL)","course":"MBBS; Biomedical Sciences","location":"London"},{"name":"Middlesex University","course":"B.Sc. Public Health / Health Sciences","location":"London"},{"name":"London Interdisciplinary School (LIS)","course":"Life sciences & interdisciplinary degrees","location":"London"}]},"hotel":{"courses":[{"name":"BSc (Hons) Hotel Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"BSc (Hons) Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"BA (Hons) International Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3–4 years"},{"name":"BBA / BA (Hons) Tourism & Hotel Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Foundation + Degree in Hospitality Management","eligibility":"12th Pass","duration":"4 years"},{"name":"Diploma / Certificate in Hospitality","eligibility":"12th Pass","duration":"6 months – 1 year"}],"unis":[{"name":"University of Surrey","course":"BSc International Hospitality Management","location":"Guildford"},{"name":"Bournemouth University","course":"BSc (Hons) Hospitality Management","location":"Bournemouth"},{"name":"Oxford Brookes University","course":"BSc Hospitality Management","location":"Oxford"},{"name":"University of Derby","course":"BSc (Hons) Hospitality Management","location":"Derby"},{"name":"Sheffield Hallam University","course":"BA Hospitality Business Management","location":"Sheffield"},{"name":"Leeds Beckett University","course":"BA Hospitality Management","location":"Leeds"},{"name":"University of Strathclyde","course":"BA Hospitality & Tourism Management","location":"Glasgow"},{"name":"University of West London","course":"BSc Hospitality Management","location":"London"},{"name":"University of Greenwich","course":"BA International Hospitality Management","location":"London"},{"name":"Coventry University","course":"BA Global Hospitality & Tourism","location":"Coventry"}],"costs":[{"item":"Tuition Fees","cost":"GBP 13,000 – 20,000 / year"},{"item":"Living Expenses","cost":"GBP 9,000 – 12,000 / year"},{"item":"Total Cost","cost":"₹25 – 40 lakhs (3 years)"}]},"btech":{"courses":[{"name":"BEng (Hons) Computer Science / Software Engineering","eligibility":"12th Pass with PCM","duration":"3–4 years"},{"name":"BEng (Hons) Mechanical Engineering","eligibility":"12th Pass with PCM","duration":"3–4 years"},{"name":"BEng (Hons) Electrical & Electronic Engineering","eligibility":"12th Pass with PCM","duration":"3–4 years"},{"name":"BEng (Hons) Civil Engineering","eligibility":"12th Pass with PCM","duration":"3–4 years"},{"name":"BEng (Hons) Artificial Intelligence / Data Science","eligibility":"12th Pass with PCM","duration":"3 years"},{"name":"BEng (Hons) Biomedical / Biotechnology Engineering","eligibility":"12th Pass with PCM / PCB","duration":"3–4 years"},{"name":"BSc Information Technology / Computer Science","eligibility":"12th Pass with Maths","duration":"3 years"},{"name":"Foundation + Engineering Degree","eligibility":"12th Pass","duration":"4 years"}],"unis":[{"name":"Imperial College London","course":"BEng – CSE, Mechanical, Electrical, Civil","location":"London"},{"name":"University College London (UCL)","course":"BEng / BSc Engineering & Computer Science","location":"London"},{"name":"King's College London","course":"BSc Computer Science, Biomedical Engineering","location":"London"},{"name":"Queen Mary University of London","course":"BEng Engineering Specialisations","location":"London"},{"name":"City, University of London","course":"BEng Electrical, Mechanical, Civil","location":"London"},{"name":"Brunel University London","course":"BEng Mechanical, Civil, AI Engineering","location":"London"},{"name":"University of Westminster","course":"BEng / BSc Engineering & IT","location":"London"},{"name":"London South Bank University (LSBU)","course":"BEng Civil, Mechanical, Electrical","location":"London"},{"name":"University of Greenwich","course":"BEng Engineering Programmes","location":"London"}],"costs":[{"item":"Tuition Fees","cost":"GBP 18,000 – 38,000 / year"},{"item":"Living Expenses","cost":"GBP 1,200 – 1,500 / month"},{"item":"Hostel / Rent","cost":"GBP 600 – 1,200 / month"},{"item":"Total Cost","cost":"₹40 – 60 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"Bachelor of Science (B.Sc.) in Agriculture","eligibility":"12th pass / A-Levels with Science (Biology preferred)","duration":"3–4 Years"},{"name":"Bachelor of Science (B.Sc.) in Agricultural Science","eligibility":"12th pass with Science","duration":"3–4 Years"},{"name":"Bachelor of Science (B.Sc.) in Agribusiness Management","eligibility":"12th pass (Science/Commerce)","duration":"3 Years"},{"name":"Bachelor of Science (B.Sc.) in Animal Science","eligibility":"12th pass with Science","duration":"3–4 Years"},{"name":"Bachelor of Science (B.Sc.) in Horticulture","eligibility":"12th pass with Science","duration":"3 Years"},{"name":"Bachelor of Engineering (B.Eng.) in Agricultural / Biological Engineering","eligibility":"12th pass with PCM","duration":"3–4 Years"},{"name":"Foundation Year in Agriculture / Life Sciences","eligibility":"12th pass","duration":"1 Year"}],"unis":[{"name":"University of Reading","course":"Agriculture, Agri-Food, Crop Science","location":"England"},{"name":"Harper Adams University","course":"Agriculture, Agribusiness, Agri-Engineering","location":"England"},{"name":"Royal Agricultural University (RAU)","course":"Agriculture, Farm Management, Agribusiness","location":"England"},{"name":"University of Nottingham","course":"Agriculture, Animal Science","location":"England"},{"name":"Newcastle University","course":"Agriculture, Food & Rural Development","location":"England"},{"name":"Aberystwyth University","course":"Agriculture, Animal & Environmental Science","location":"Wales"},{"name":"Scotland's Rural College (SRUC)","course":"Agriculture, Horticulture, Animal Science","location":"Scotland"}]},"diploma":{"courses":[{"name":"Diploma in Business Management","eligibility":"12th pass (Any stream)","duration":"1 Year"},{"name":"Diploma in Accounting & Finance","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma in Banking & Financial Services","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma in International Business","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Marketing Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Human Resource Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in E-Commerce / Digital Business","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Retail Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Logistics & Supply Chain Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Hotel & Hospitality Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"}],"unis":[{"name":"University of London (International Foundation)","course":"Business, Finance","location":"London"},{"name":"Coventry University (International College)","course":"Business, Accounting, Management","location":"Coventry"},{"name":"University of Greenwich","course":"Business, Accounting, Logistics","location":"London"},{"name":"BPP University","course":"Accounting, Finance, Business","location":"London"},{"name":"University of West London","course":"Business, Hospitality Management","location":"London"},{"name":"London School of Commerce","course":"Business & Management Diplomas","location":"London"},{"name":"Leeds Beckett University","course":"Business, Marketing, HR","location":"Leeds"}]},"fashion":{"courses":[{"name":"Bachelor of Arts (BA) in Fashion Design","eligibility":"12th pass / A-Levels / Foundation","duration":"3–4 Years"},{"name":"BA (Hons) Fashion Design","eligibility":"12th pass + Portfolio","duration":"3 Years"},{"name":"BA (Hons) Fashion & Textile Design","eligibility":"12th pass + Portfolio","duration":"3 Years"},{"name":"BA (Hons) Fashion Styling & Creative Direction","eligibility":"12th pass","duration":"3 Years"},{"name":"BA (Hons) Fashion Buying & Merchandising","eligibility":"12th pass","duration":"3 Years"},{"name":"Foundation Diploma in Art & Design (Fashion Pathway)","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma / Certificate in Fashion Design","eligibility":"12th pass","duration":"6 Months – 1 Year"}],"unis":[{"name":"London College of Fashion (University of the Arts London – UAL)","course":"BA Fashion Design, Fashion Business","location":"London"},{"name":"Central Saint Martins (UAL)","course":"BA Fashion, Textile Design","location":"London"},{"name":"University of Westminster","course":"BA Fashion Design","location":"London"},{"name":"University for the Creative Arts (UCA)","course":"BA Fashion Design, Fashion Business","location":"London / Surrey"},{"name":"Kingston University","course":"BA Fashion","location":"London"},{"name":"Nottingham Trent University","course":"BA Fashion Design","location":"Nottingham"},{"name":"Manchester Metropolitan University","course":"BA Fashion","location":"Manchester"}]}},"USA":{"medical":{"courses":[{"name":"B.Sc. Biological Sciences / Biomedical Science","eligibility":"12th Pass with PCB + SAT/ACT & TOEFL/IELTS","duration":"4 years"},{"name":"B.Sc. Microbiology / Genetics / Life Sciences","eligibility":"12th Pass with PCB + SAT/ACT & TOEFL/IELTS","duration":"4 years"},{"name":"B.Sc. Nursing","eligibility":"12th Pass with PCB + SAT/ACT & TOEFL/IELTS","duration":"4 years"},{"name":"B.Sc. Pharmacy / Pharmaceutical Sciences","eligibility":"12th Pass with PCB + SAT/ACT & TOEFL/IELTS","duration":"4 years"},{"name":"Pre-Med / Health Sciences","eligibility":"12th Pass with PCB + SAT/ACT & TOEFL/IELTS","duration":"Usually 4 years"},{"name":"Medical School (MD)","eligibility":"Bachelor's degree + MCAT + strong GPA","duration":"4 years"}],"unis":[{"name":"Harvard University","course":"Biology, Pre-Med, MD (Harvard Medical School)","location":"Massachusetts"},{"name":"Stanford University","course":"Biological Sciences, Pre-Med, MD","location":"California"},{"name":"Johns Hopkins University","course":"Biology, Biomedical Sciences, MD","location":"Maryland"},{"name":"University of California, San Francisco (UCSF)","course":"Biomedical Sciences, MD","location":"California"},{"name":"Columbia University","course":"Biological Sciences, MD","location":"New York"},{"name":"University of Pennsylvania","course":"Biology, MD (Perelman)","location":"Pennsylvania"},{"name":"Yale University","course":"Biological Sciences, MD","location":"Connecticut"},{"name":"Massachusetts Institute of Technology (MIT)","course":"Biology & Life Sciences","location":"Massachusetts"},{"name":"Duke University","course":"Biology & Health Sciences","location":"North Carolina"},{"name":"UCLA","course":"Biological Sciences","location":"California"}]},"hotel":{"courses":[{"name":"Bachelor of Science (BS) in Hospitality Management","eligibility":"12th Pass (any stream)","duration":"4 years"},{"name":"Bachelor of Science in Hotel Administration","eligibility":"12th Pass (any stream)","duration":"4 years"},{"name":"Bachelor of Business Administration (BBA) – Hospitality Management","eligibility":"12th Pass (any stream)","duration":"4 years"},{"name":"Bachelor in Hospitality & Tourism Management","eligibility":"12th Pass (any stream)","duration":"4 years"},{"name":"Associate Degree / Diploma in Hospitality Management","eligibility":"12th Pass","duration":"2 years"},{"name":"Certificate Courses in Hospitality Management","eligibility":"12th Pass","duration":"6 months – 1 year"}],"unis":[{"name":"Cornell University (Nolan School of Hotel Administration)","course":"BS in Hotel Administration","location":"New York"},{"name":"University of Central Florida (Rosen College)","course":"BS in Hospitality Management","location":"Orlando, Florida"},{"name":"Michigan State University","course":"BA in Hospitality Business","location":"Michigan"},{"name":"Florida International University (FIU)","course":"BS in Hospitality Management","location":"Miami, Florida"},{"name":"University of Nevada, Las Vegas (UNLV)","course":"BS in Hospitality Management","location":"Nevada"},{"name":"Purdue University","course":"BS in Hospitality & Tourism Management","location":"Indiana"},{"name":"University of Houston (Hilton College)","course":"Bachelor in Hotel & Restaurant Management","location":"Texas"},{"name":"Pennsylvania State University","course":"BS in Hospitality Management","location":"Pennsylvania"},{"name":"San Diego State University","course":"BS in Hospitality & Tourism Management","location":"California"},{"name":"University of New Hampshire","course":"BS in Hotel & Hospitality Management","location":"New Hampshire"}],"costs":[{"item":"Tuition Fees","cost":"USD 25,000 – 45,000 / year"},{"item":"Living Expenses","cost":"USD 10,000 – 15,000 / year"},{"item":"Total Cost","cost":"₹30 – 50 lakhs (4 years"}]},"btech":{"courses":[{"name":"Bachelor of Science (B.S.) in Computer Science","eligibility":"12th Pass with PCM, English proficiency","duration":"4 years"},{"name":"B.S. in Mechanical Engineering","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"B.S. in Electrical Engineering","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"B.S. in Civil Engineering","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"B.S. in Artificial Intelligence / Data Science","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"B.S. in Biotechnology","eligibility":"12th Pass with PCB / PCM","duration":"4 years"},{"name":"B.S. in Information Technology","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Associate Degree in Engineering","eligibility":"12th Pass","duration":"2 years"}],"unis":[{"name":"Massachusetts Institute of Technology (MIT)","course":"Computer Science, AI, Mechanical, Electrical","location":"Massachusetts"},{"name":"Stanford University","course":"Computer Science, Data Science, Engineering","location":"California"},{"name":"Harvard University","course":"Computer Science, Engineering Sciences","location":"Massachusetts"},{"name":"California Institute of Technology (Caltech)","course":"Engineering & Applied Sciences","location":"California"},{"name":"University of California, Berkeley","course":"Computer Science, Civil, Mechanical","location":"California"},{"name":"Carnegie Mellon University","course":"Computer Science, AI, Robotics","location":"Pennsylvania"},{"name":"University of Texas at Austin","course":"Computer, Electrical, Mechanical","location":"Texas"},{"name":"Arizona State University (ASU)","course":"Engineering & Technology Programs","location":"Arizona"},{"name":"Northeastern University","course":"Engineering, Data Science","location":"Massachusetts"},{"name":"University of Illinois Urbana-Champaign","course":"Computer & Electrical Engineering","location":"Illinois"}],"costs":[{"item":"Fulbright Scholarship","cost":"US Government"},{"item":"Merit-Based Scholarships","cost":"Universities"},{"item":"Need-Based Financial Aid","cost":"Universities"},{"item":"STEM Scholarships","cost":"Universities / Private Bodies"},{"item":"International Freshman Scholarships","cost":"Universities"}]},"agriculture":{"courses":[{"name":"Bachelor of Science (B.Sc.) in Agriculture","eligibility":"12th pass with Science (Biology / Agriculture preferred)","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Agronomy","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Horticulture","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Animal Science","eligibility":"12th pass with Science (Biology)","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Agricultural Economics / Agribusiness","eligibility":"12th pass (Science / Commerce)","duration":"4 Years"},{"name":"Bachelor of Engineering (B.Eng.) in Agricultural Engineering","eligibility":"12th pass with PCM","duration":"4 Years"},{"name":"Associate Degree / Diploma in Agriculture","eligibility":"12th pass","duration":"2 Years"}],"unis":[{"name":"University of California, Davis (UC Davis)","course":"Agriculture, Animal Science, Agribusiness","location":"California"},{"name":"Cornell University","course":"Agriculture, Horticulture, Food Science","location":"New York"},{"name":"Texas A&M University","course":"Agriculture, Agronomy, Agri-Engineering","location":"Texas"},{"name":"University of Florida","course":"Agriculture, Horticulture, Animal Sciences","location":"Florida"},{"name":"Iowa State University","course":"Agricultural Engineering, Agronomy","location":"Iowa"},{"name":"Kansas State University","course":"Agriculture, Animal Science","location":"Kansas"},{"name":"Purdue University","course":"Agricultural & Biological Engineering","location":"Indiana"}]},"diploma":{"courses":[{"name":"Diploma / Certificate in Business Administration","eligibility":"12th pass (Any stream)","duration":"1 Year"},{"name":"Diploma / Certificate in Accounting","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma / Certificate in Banking & Finance","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma / Certificate in Marketing Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma / Certificate in Human Resource Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma / Certificate in International Business","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma / Certificate in E-Commerce / Digital Business","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma / Certificate in Supply Chain & Logistics","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma / Certificate in Retail Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma / Certificate in Hotel & Hospitality Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"}],"unis":[{"name":"Community Colleges (USA)","course":"Business, Accounting, Marketing, Finance","location":"Nationwide"},{"name":"University of California Extension","course":"Business & Management Certificates","location":"California"},{"name":"New York University (NYU) – SPS","course":"Business, Finance, Marketing Certificates","location":"New York"},{"name":"University of Washington Extension","course":"Business & HR Certificates","location":"Washington"},{"name":"DePaul University","course":"Business & Management Certificates","location":"Chicago"},{"name":"Purdue University Global","course":"Business Administration, Accounting","location":"Indiana"}]},"fashion":{"courses":[{"name":"Bachelor of Fine Arts (BFA) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"4 Years"},{"name":"Bachelor of Arts (B.A.) in Fashion Design / Fashion Studies","eligibility":"12th pass (Any stream)","duration":"3–4 Years"},{"name":"Bachelor of Fashion Merchandising","eligibility":"12th pass (Any stream)","duration":"4 Years"},{"name":"Associate Degree in Fashion Design","eligibility":"12th pass","duration":"2 Years"},{"name":"Diploma / Certificate in Fashion Design","eligibility":"12th pass","duration":"6 Months – 1 Year"}],"unis":[{"name":"Fashion Institute of Technology (FIT)","course":"BFA Fashion Design, Fashion Business","location":"New York"},{"name":"Parsons School of Design (The New School)","course":"BFA Fashion Design","location":"New York"},{"name":"Savannah College of Art & Design (SCAD)","course":"BFA / MA Fashion Design","location":"Georgia"},{"name":"Pratt Institute","course":"BFA Fashion Design","location":"New York"},{"name":"Kent State University","course":"Fashion Design & Merchandising","location":"Ohio"},{"name":"Academy of Art University","course":"Fashion Design, Textile Design","location":"San Francisco"},{"name":"Otis College of Art & Design","course":"Fashion Design","location":"Los Angeles"}]}},"Australia":{"medical":{"courses":[{"name":"MBBS / MD (Direct Entry)","eligibility":"12th PCB + UCAT + Interview","duration":"5–6 years"},{"name":"B.Sc. Biomedical Science","eligibility":"12th PCB","duration":"3 years"},{"name":"B.Sc. Biotechnology","eligibility":"12th PCB","duration":"3 years"},{"name":"B.Sc. Biological Sciences","eligibility":"12th PCB","duration":"3 years"},{"name":"B.Sc. Nursing","eligibility":"12th PCB","duration":"3–4 years"},{"name":"Bachelor of Pharmacy (B.Pharm)","eligibility":"12th PCB","duration":"4 years"},{"name":"Bachelor of Physiotherapy","eligibility":"12th PCB","duration":"4 years"},{"name":"Medical Laboratory Science","eligibility":"12th PCB","duration":"3–4 years"}],"unis":[{"name":"University of Melbourne","course":"Biomedical Science, MD","location":"Melbourne"},{"name":"Monash University","course":"MBBS/MD, Pharmacy, Nursing","location":"Melbourne"},{"name":"University of Sydney","course":"MD, Biomedical Science","location":"Sydney"},{"name":"University of Queensland (UQ)","course":"MD, Biotechnology","location":"Brisbane"},{"name":"Australian National University (ANU)","course":"Medical Science, MD","location":"Canberra"},{"name":"University of Adelaide","course":"MBBS (Direct entry), Health Sciences","location":"Adelaide"},{"name":"Deakin University","course":"Nursing, Medical Imaging","location":"Victoria"},{"name":"Griffith University","course":"Pharmacy, Biomedical Science","location":"Queensland"},{"name":"Curtin University","course":"Health Sciences, Laboratory Medicine","location":"Perth"},{"name":"University of Western Australia (UWA)","course":"Biomedical Science, MD","location":"Perth"}]},"hotel":{"courses":[{"name":"Bachelor of Hotel & Resort Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of International Tourism & Hotel Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of Business (Hospitality Management)","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of Hospitality & Tourism Management","eligibility":"12th Pass (any stream)","duration":"3 years"}],"unis":[{"name":"Blue Mountains International Hotel Management School (BMIHMS)","course":"Bachelor of Hotel & Resort Management","location":"New South Wales"},{"name":"Griffith University","course":"Bachelor of International Tourism & Hotel Management","location":"Queensland"},{"name":"William Angliss Institute","course":"Bachelor of Hospitality Management","location":"Melbourne"},{"name":"Victoria University","course":"Bachelor of Business (Hospitality Management)","location":"Melbourne"},{"name":"Edith Cowan University (ECU)","course":"Bachelor of Hospitality & Tourism Management","location":"Perth"},{"name":"La Trobe University","course":"Bachelor of Tourism & Hospitality","location":"Melbourne"}],"costs":[{"item":"Tuition Fees","cost":"AUD 20,000 – 32,000 / year"},{"item":"Living Expenses","cost":"AUD 1,800 – 2,500 / month"},{"item":"Hostel / Rent","cost":"AUD 800 – 1,500 / month"},{"item":"Total Cost","cost":"₹25 – 38 lakhs (3 years)"}]},"btech":{"courses":[{"name":"Bachelor of Engineering (Computer Science)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Mechanical Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Civil Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Electrical Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of IT / Computer Science","eligibility":"12th Pass with PCM","duration":"3 years"},{"name":"Bachelor of Data Science / AI","eligibility":"12th Pass with PCM","duration":"3–4 years"}],"unis":[{"name":"University of Melbourne","course":"Engineering, Computer Science, Data Science","location":"Melbourne"},{"name":"Australian National University (ANU)","course":"Engineering & Advanced Computing","location":"Canberra"},{"name":"University of Sydney","course":"Civil, Mechanical, Electrical Engineering","location":"Sydney"},{"name":"Monash University","course":"Computer Science, AI, Engineering","location":"Melbourne"},{"name":"University of Queensland (UQ)","course":"Engineering & Technology Programs","location":"Brisbane"},{"name":"University of New South Wales (UNSW)","course":"Computer, Electrical, Civil Engineering","location":"Sydney"},{"name":"RMIT University","course":"Engineering, IT, Applied Technology","location":"Melbourne"},{"name":"Deakin University","course":"Engineering, Data Science, IT","location":"Victoria"},{"name":"Curtin University","course":"Engineering & Mining Technology","location":"Perth"},{"name":"Macquarie University","course":"Information Technology, Data Science","location":"Sydney"}],"costs":[{"item":"Tuition Fees","cost":"AUD 20,000 – 35,000 / year"},{"item":"Living Expenses","cost":"AUD 1,800 – 2,500 / month"},{"item":"Hostel / Rent","cost":"AUD 800 – 1,500 / month"},{"item":"Total Cost","cost":"₹30 – 45 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"Bachelor of Agricultural Science","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Agribusiness","eligibility":"12th pass with Science / Commerce","duration":"3–4 Years"},{"name":"Bachelor of Animal Science","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Environmental & Agricultural Science","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Agricultural Engineering","eligibility":"12th pass with PCM","duration":"4 Years"},{"name":"Diploma in Agriculture / Farm Management","eligibility":"12th pass","duration":"2–3 Years"}],"unis":[{"name":"University of Queensland (UQ)","course":"Agricultural Science, Agribusiness","location":"Brisbane"},{"name":"University of Melbourne","course":"Agriculture, Food Systems","location":"Melbourne"},{"name":"University of Sydney","course":"Agricultural Science, Animal Science","location":"Sydney"},{"name":"University of New England (UNE)","course":"Agriculture, Agribusiness","location":"Armidale"},{"name":"Charles Sturt University","course":"Agriculture, Horticulture","location":"New South Wales"},{"name":"University of Western Australia (UWA)","course":"Agricultural & Environmental Science","location":"Perth"}]},"diploma":{"courses":[{"name":"Diploma in Business Administration","eligibility":"12th pass (Any stream)","duration":"1–2 Years"},{"name":"Diploma in Accounting & Finance","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma in Marketing Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Human Resource Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in International Business","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in Hospitality & Hotel Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"}],"unis":[{"name":"TAFE NSW","course":"Business, Accounting, HR, Marketing","location":"New South Wales"},{"name":"TAFE Victoria (TAFE VIC)","course":"Business, Finance, Hospitality","location":"Victoria"},{"name":"RMIT University (Pathway Diplomas)","course":"Business, Accounting","location":"Melbourne"},{"name":"Monash College","course":"Diploma of Business (Pathway)","location":"Melbourne"},{"name":"Deakin College","course":"Diploma of Commerce / Business","location":"Melbourne"},{"name":"Holmes Institute","course":"Accounting, Business Management","location":"Sydney / Melbourne"}]},"fashion":{"courses":[{"name":"Bachelor of Fashion Design","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Bachelor of Fashion & Textiles","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Diploma in Fashion Design","eligibility":"12th pass","duration":"2 Years"},{"name":"Certificate in Fashion Design / Styling","eligibility":"12th pass","duration":"1 Year"}],"unis":[{"name":"RMIT University","course":"Bachelor of Fashion Design","location":"Melbourne"},{"name":"University of Technology Sydney (UTS)","course":"Fashion & Textiles Design","location":"Sydney"},{"name":"Billy Blue College of Design (Torrens)","course":"Fashion & Styling","location":"Sydney / Melbourne"},{"name":"Whitehouse Institute of Design","course":"Fashion Design Diploma & Degree","location":"Sydney / Melbourne"},{"name":"Box Hill Institute (TAFE)","course":"Diploma in Fashion Design","location":"Melbourne"},{"name":"CATC Design School","course":"Diploma in Fashion Styling","location":"Sydney / Melbourne"}]}},"Canada":{"medical":{"courses":[{"name":"B.Sc. Biology / Life Sciences","eligibility":"12th PCB","duration":"3–4 years"},{"name":"B.Sc. Biomedical Science","eligibility":"12th PCB","duration":"4 years"},{"name":"B.Sc. Biotechnology","eligibility":"12th PCB","duration":"4 years"},{"name":"B.Sc. Microbiology / Genetics","eligibility":"12th PCB","duration":"4 years"},{"name":"B.Sc. Nursing (BN)","eligibility":"12th PCB","duration":"4 years"},{"name":"B.Sc. Health Sciences / Pre-Med","eligibility":"12th PCB","duration":"3–4 years"},{"name":"Medical Laboratory Science","eligibility":"12th PCB","duration":"3–4 years"}],"unis":[{"name":"University of Toronto","course":"Life Sciences, MD","location":"Toronto"},{"name":"McGill University","course":"Biology, Medicine (MD)","location":"Montreal"},{"name":"University of British Columbia (UBC)","course":"Biomedical Science, MD","location":"Vancouver"},{"name":"McMaster University","course":"Health Sciences, MD","location":"Ontario"},{"name":"University of Alberta","course":"Biological Sciences, MD","location":"Alberta"},{"name":"University of Calgary","course":"Life Sciences, MD","location":"Calgary"},{"name":"Western University","course":"Medical Sciences, MD","location":"Ontario"},{"name":"Dalhousie University","course":"Health Sciences, MD","location":"Nova Scotia"},{"name":"Queen's University","course":"Life Sciences, MD","location":"Ontario"},{"name":"University of Ottawa","course":"Biomedical Science, MD","location":"Ottawa"}]},"hotel":{"courses":[{"name":"Bachelor of Hospitality & Tourism Management","eligibility":"12th Pass (any stream)","duration":"4 years"},{"name":"Diploma in Hotel Management","eligibility":"12th Pass","duration":"2 years"},{"name":"Certificate in Hospitality Management","eligibility":"12th Pass","duration":"1 year"}],"unis":[{"name":"Ryerson University (TMU)","course":"Hospitality & Tourism Management","location":"Toronto"},{"name":"George Brown College","course":"Hospitality Management","location":"Toronto"},{"name":"Humber College","course":"Tourism & Hospitality Management","location":"Toronto"},{"name":"Niagara College","course":"Hospitality & Resort Management","location":"Ontario"}],"costs":[{"item":"Tuition Fees","cost":"CAD 15,000 – 25,000 / year"},{"item":"Living Expenses","cost":"CAD 800 – 1,200 / month"},{"item":"Hostel / Rent","cost":"CAD 500 – 1,000 / month"},{"item":"Total Cost","cost":"₹25 – 35 lakhs (full degree)"}]},"btech":{"courses":[{"name":"Bachelor of Engineering (Computer Engineering / Computer Science)","eligibility":"12th Pass with PCM; English proficiency","duration":"4 years"},{"name":"Bachelor of Engineering (Mechanical Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Electrical Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Civil Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Artificial Intelligence / Data Science)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Biotechnology)","eligibility":"12th Pass with PCM or PCB","duration":"4 years"},{"name":"Diploma in Engineering / Technology","eligibility":"12th Pass","duration":"2–3 years"},{"name":"Bachelor of Science (Information Technology)","eligibility":"12th Pass with PCM","duration":"3–4 years"}],"unis":[{"name":"University of Toronto","course":"Computer, Electrical, Mechanical Engineering","location":"Ontario"},{"name":"University of British Columbia (UBC)","course":"Engineering & Applied Sciences","location":"British Columbia"},{"name":"McGill University","course":"Engineering, Computer Science","location":"Quebec"},{"name":"University of Waterloo","course":"Computer Science, AI, Engineering","location":"Ontario"},{"name":"University of Alberta","course":"Engineering & Technology","location":"Alberta"},{"name":"McMaster University","course":"Mechanical, Civil Engineering","location":"Ontario"},{"name":"Simon Fraser University","course":"Computer Science, Engineering","location":"British Columbia"},{"name":"University of Calgary","course":"Engineering & Technology","location":"Alberta"},{"name":"Centennial College","course":"Engineering Technology Diplomas","location":"Ontario"},{"name":"Seneca College","course":"IT & Engineering Technology","location":"Ontario"}],"costs":[{"item":"Tuition Fees","cost":"CAD 20,000 – 35,000 / year"},{"item":"Living Expenses","cost":"CAD 1,000 – 1,500 / month"},{"item":"Total Cost","cost":"₹25 – 40 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"Bachelor of Science (B.Sc.) in Agriculture","eligibility":"12th pass with Science (Biology preferred)","duration":"4 Years"},{"name":"Bachelor of Science (B.Sc.) in Agri-Food / Agribusiness","eligibility":"12th pass (Science/Commerce)","duration":"3–4 Years"},{"name":"Bachelor of Science (B.Sc.) in Animal Science","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Engineering (B.Eng.) in Agricultural / Biosystems Engineering","eligibility":"12th pass with PCM","duration":"4 Years"},{"name":"Diploma in Agriculture / Farm Management","eligibility":"12th pass","duration":"2–3 Years"}],"unis":[{"name":"University of Guelph","course":"B.Sc. Agriculture, Animal Science, Agri-Business","location":"Ontario"},{"name":"University of Saskatchewan","course":"Agriculture, Food & Bio-Resources","location":"Saskatchewan"},{"name":"University of Alberta","course":"Agricultural Sciences, Environmental Science","location":"Alberta"},{"name":"University of Manitoba","course":"Agriculture, Agribusiness","location":"Manitoba"},{"name":"Dalhousie University","course":"Agriculture & Food Systems","location":"Nova Scotia"},{"name":"Olds College","course":"Diploma & Applied Degrees in Agriculture","location":"Alberta"}]},"diploma":{"courses":[{"name":"Diploma in Business Administration","eligibility":"12th pass (Any stream)","duration":"1–2 Years"},{"name":"Diploma in Accounting & Finance","eligibility":"12th pass (Commerce preferred)","duration":"1–2 Years"},{"name":"Diploma in International Business Management","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in Marketing Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Human Resource Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Supply Chain & Logistics Management","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in Hospitality & Hotel Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"}],"unis":[{"name":"Humber College","course":"Business, Accounting, Marketing","location":"Toronto, Ontario"},{"name":"Seneca College","course":"Business, Finance, Supply Chain","location":"Toronto, Ontario"},{"name":"George Brown College","course":"Business Administration, Hospitality","location":"Toronto, Ontario"},{"name":"Centennial College","course":"International Business, Marketing","location":"Toronto, Ontario"},{"name":"Fanshawe College","course":"Business, HR, Logistics","location":"London, Ontario"},{"name":"Douglas College","course":"Business Administration, Accounting","location":"British Columbia"},{"name":"Niagara College","course":"Business & Hospitality Programs","location":"Ontario"}]},"fashion":{"courses":[{"name":"Bachelor of Design (B.Des.) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"4 Years"},{"name":"Bachelor of Fine Arts (BFA) in Fashion Design","eligibility":"12th pass (Any stream)","duration":"4 Years"},{"name":"Diploma in Fashion Design","eligibility":"12th pass","duration":"2–3 Years"},{"name":"Advanced Diploma in Fashion Technology","eligibility":"12th pass","duration":"3 Years"},{"name":"Certificate Course in Fashion Design / Styling","eligibility":"12th pass","duration":"6 Months – 1 Year"}],"unis":[{"name":"Ryerson University (Toronto Metropolitan University)","course":"B.Des. Fashion Design","location":"Toronto"},{"name":"George Brown College","course":"Diploma & Advanced Diploma in Fashion Design","location":"Toronto"},{"name":"Humber College","course":"Fashion Arts & Business","location":"Toronto"},{"name":"Seneca College","course":"Fashion Business, Fashion Arts","location":"Toronto"},{"name":"LaSalle College","course":"Fashion Design, Fashion Marketing","location":"Montreal / Vancouver"},{"name":"Vancouver Community College (VCC)","course":"Fashion Design & Production","location":"Vancouver"},{"name":"Fanshawe College","course":"Fashion Design & Merchandising","location":"Ontario"}]}},"Germany":{"medical":{"courses":[{"name":"MBBS / Medicine (Humanmedizin)","eligibility":"12th PCB + Studienkolleg + Entrance","duration":"6–6.5 years"},{"name":"Dentistry (Zahnmedizin)","eligibility":"12th PCB + Studienkolleg","duration":"5–5.5 years"},{"name":"B.Sc. Biology","eligibility":"12th PCB + Studienkolleg","duration":"3 years"},{"name":"B.Sc. Biotechnology","eligibility":"12th PCB + Studienkolleg","duration":"3 years"},{"name":"B.Sc. Nursing / Healthcare Sciences","eligibility":"12th PCB","duration":"3–4 years"}],"unis":[{"name":"Heidelberg University","course":"Medicine, Biomedical Sciences","location":"Heidelberg"},{"name":"Charité – Universitätsmedizin Berlin","course":"Medicine","location":"Berlin"},{"name":"Ludwig Maximilian University (LMU)","course":"Medicine, Biology","location":"Munich"},{"name":"Technical University of Munich (TUM)","course":"Biotechnology, Life Sciences","location":"Munich"},{"name":"University of Freiburg","course":"Medicine, Biology","location":"Freiburg"},{"name":"RWTH Aachen University","course":"Biomedical & Health Sciences","location":"Aachen"},{"name":"University of Cologne","course":"Biology, Medical Sciences","location":"Cologne"},{"name":"University of Bonn","course":"Life Sciences","location":"Bonn"}]},"hotel":{"courses":[{"name":"BA International Hotel Management","eligibility":"12th Pass (any stream)","duration":"3–4 years"},{"name":"BA Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Dual Study Hospitality Management","eligibility":"12th Pass","duration":"3 years"},{"name":"Tourism & Hospitality Management","eligibility":"12th Pass","duration":"3 years"}],"unis":[{"name":"SRH Berlin University of Applied Sciences","course":"BA International Hotel Management","location":"Berlin"},{"name":"IU International University of Applied Sciences","course":"BA Hospitality Management","location":"Multiple Cities"},{"name":"Baden-Wuerttemberg Cooperative State University (DHBW)","course":"Dual Study Hospitality Management","location":"Stuttgart"},{"name":"Munich University of Applied Sciences","course":"Tourism & Hospitality Management","location":"Munich"},{"name":"Hamburg University of Applied Sciences","course":"Tourism & Hospitality Management","location":"Hamburg"}],"costs":[{"item":"Tuition Fees (Public)","cost":"€0 – €500 / year"},{"item":"Living Expenses","cost":"€850 – €1,100 / month"},{"item":"Health Insurance","cost":"€110 – 130 / month"},{"item":"Total Cost","cost":"₹8 – 15 lakhs (full degree)"}]},"btech":{"courses":[{"name":"Bachelor of Engineering (Computer Science)","eligibility":"12th Pass with PCM + Studienkolleg","duration":"3–4 years"},{"name":"Bachelor of Engineering (Mechanical Engineering)","eligibility":"12th Pass with PCM","duration":"3–4 years"},{"name":"Bachelor of Engineering (Electrical Engineering)","eligibility":"12th Pass with PCM","duration":"3–4 years"},{"name":"Bachelor of Engineering (Civil Engineering)","eligibility":"12th Pass with PCM","duration":"3–4 years"},{"name":"Bachelor of Science (Computer Science)","eligibility":"12th Pass with PCM","duration":"3 years"}],"unis":[{"name":"Technical University of Munich (TUM)","course":"Mechanical, Computer, Electrical Engineering","location":"Munich"},{"name":"RWTH Aachen University","course":"Mechanical, Electrical, Civil Engineering","location":"Aachen"},{"name":"Karlsruhe Institute of Technology (KIT)","course":"Engineering & Technology","location":"Karlsruhe"},{"name":"Technical University of Berlin","course":"Computer, Electrical Engineering","location":"Berlin"},{"name":"University of Stuttgart","course":"Mechanical, Automobile Engineering","location":"Stuttgart"},{"name":"TU Dresden","course":"Civil, Electrical, Computer Engineering","location":"Dresden"},{"name":"Frankfurt University of Applied Sciences","course":"Engineering & IT","location":"Frankfurt"}],"costs":[{"item":"Tuition Fees (Public Univ.)","cost":"€0 – €1,500 / year"},{"item":"Tuition Fees (Private Univ.)","cost":"€6,000 – €12,000 / year"},{"item":"Living Expenses","cost":"€800 – €1,200 / month"},{"item":"Total Cost","cost":"₹8 – 18 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"B.Sc. in Agriculture / Agricultural Sciences","eligibility":"12th pass + Studienkolleg (if required)","duration":"3–4 Years"},{"name":"B.Sc. in Agribusiness / Agricultural Economics","eligibility":"12th pass + Studienkolleg","duration":"3 Years"},{"name":"B.Sc. in Horticulture","eligibility":"12th pass with Science","duration":"3–4 Years"},{"name":"B.Eng. in Agricultural Engineering","eligibility":"12th pass with PCM","duration":"3–4 Years"}],"unis":[{"name":"University of Hohenheim","course":"Agriculture, Agribusiness, Food Science","location":"Stuttgart"},{"name":"Technical University of Munich (TUM)","course":"Agricultural Sciences, Horticulture","location":"Munich"},{"name":"Georg-August-Universität Göttingen","course":"Agriculture, Animal Science","location":"Göttingen"},{"name":"Humboldt-Universität zu Berlin","course":"Agriculture, Agribusiness","location":"Berlin"},{"name":"University of Bonn","course":"Agricultural Sciences, Horticulture","location":"Bonn"}]},"diploma":{"courses":[{"name":"Diploma in Business Administration","eligibility":"12th pass (Any stream)","duration":"1–2 Years"},{"name":"Diploma in Accounting & Finance","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma in International Business","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Dual Vocational Diploma (Ausbildung – Business/Commerce)","eligibility":"12th pass + German language","duration":"2–3 Years"}],"unis":[{"name":"IU International University of Applied Sciences","course":"Business Administration, Marketing","location":"Multiple Cities"},{"name":"Macromedia University","course":"Business, Media Management","location":"Berlin / Munich"},{"name":"SRH Berlin University","course":"Business, International Management","location":"Berlin"},{"name":"FOM University of Applied Sciences","course":"Business, HR, Finance","location":"Multiple Cities"}]},"fashion":{"courses":[{"name":"Bachelor of Arts (B.A.) in Fashion Design","eligibility":"12th pass + Portfolio","duration":"3–4 Years"},{"name":"B.A. in Fashion & Textile Design","eligibility":"12th pass + Portfolio","duration":"3 Years"},{"name":"B.A. in Textile Design","eligibility":"12th pass","duration":"3 Years"},{"name":"Diploma in Fashion Design","eligibility":"12th pass","duration":"1–2 Years"}],"unis":[{"name":"University of the Arts Berlin (UdK Berlin)","course":"Fashion Design, Textile Design","location":"Berlin"},{"name":"AMD Academy of Fashion & Design","course":"Fashion Design, Fashion Management","location":"Berlin / Munich / Hamburg"},{"name":"IU International University of Applied Sciences","course":"Fashion Management & Design","location":"Multiple Cities"},{"name":"Macromedia University of Applied Sciences","course":"Fashion Design & Management","location":"Berlin / Munich"}]}},"France":{"medical":{"courses":[{"name":"Medicine (MBBS equivalent)","eligibility":"12th PCB + French (B2)","duration":"6–9 years"},{"name":"Dentistry (Odontologie)","eligibility":"12th PCB + French (B2)","duration":"5–6 years"},{"name":"Pharmacy (Pharmacie)","eligibility":"12th PCB + French (B2)","duration":"5–6 years"},{"name":"Nursing (B.Sc. Infirmier)","eligibility":"12th PCB","duration":"3 years"},{"name":"Physiotherapy","eligibility":"12th PCB","duration":"4–5 years"}],"unis":[{"name":"Université Paris Cité","course":"Medicine, Pharmacy, Biology","location":"Paris"},{"name":"Sorbonne University","course":"Life Sciences, Medicine","location":"Paris"},{"name":"Université de Lyon","course":"Medicine, Biomedical Sciences","location":"Lyon"},{"name":"Université de Montpellier","course":"Medicine, Biology","location":"Montpellier"},{"name":"Université de Strasbourg","course":"Medicine, Biotechnology","location":"Strasbourg"},{"name":"Université de Bordeaux","course":"Medicine, Life Sciences","location":"Bordeaux"}]},"hotel":{"courses":[{"name":"Bachelor in International Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3–4 years"},{"name":"Bachelor in Hotel Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"B.Sc. in International Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor in Hospitality & Culinary Management","eligibility":"12th Pass (any stream)","duration":"3 years"}],"unis":[{"name":"École hôtelière de Lausanne (EHL – France Campus)","course":"Bachelor in International Hospitality Management","location":"Toulouse"},{"name":"Vatel Hotel & Tourism Business School","course":"Bachelor in Hotel Management","location":"Paris / Multiple"},{"name":"Institut Paul Bocuse (Lyfe Institute)","course":"B.Sc. in International Hospitality Management","location":"Lyon"},{"name":"Ferrandi Paris","course":"Bachelor in Hospitality & Culinary Management","location":"Paris"},{"name":"Skema Business School","course":"BBA in Hospitality & Tourism","location":"Paris / Sophia-Antipolis"}],"costs":[{"item":"Tuition (Public Universities)","cost":"€170 – €600 / year"},{"item":"Living Expenses","cost":"€800 – €1,200 / month"},{"item":"Health Insurance","cost":"Mostly free / low cost"},{"item":"Total Cost","cost":"₹10 – 18 lakhs (full degree)"}]},"btech":{"courses":[{"name":"Bachelor of Engineering (Computer Science)","eligibility":"12th Pass with PCM + IELTS/TOEFL","duration":"3 years"},{"name":"Bachelor of Engineering (Mechanical Engineering)","eligibility":"12th Pass with PCM","duration":"3 years"},{"name":"Bachelor of Engineering (Electrical Engineering)","eligibility":"12th Pass with PCM","duration":"3 years"},{"name":"Bachelor of Science (Data Science / AI)","eligibility":"12th Pass with PCM","duration":"3 years"}],"unis":[{"name":"Sorbonne University","course":"Computer Science, Engineering","location":"Paris"},{"name":"Paris-Saclay University","course":"Engineering & Applied Sciences","location":"Paris"},{"name":"École Polytechnique","course":"Engineering & Technology","location":"Palaiseau"},{"name":"INSA Lyon","course":"Mechanical, Civil, Electrical Engineering","location":"Lyon"},{"name":"CentraleSupélec","course":"Engineering & Data Science","location":"Paris"},{"name":"EPITA","course":"Computer Science & AI","location":"Paris"}],"costs":[{"item":"Tuition (Public)","cost":"€170 – €600 / year"},{"item":"Living Expenses","cost":"€800 – €1,200 / month"},{"item":"Total Cost","cost":"₹8 – 16 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"B.Sc. in Agriculture / Agronomy","eligibility":"12th pass with Science","duration":"3–4 Years"},{"name":"B.Sc. in Agribusiness / Food Science","eligibility":"12th pass with Science / Commerce","duration":"3 Years"},{"name":"B.Sc. in Horticulture","eligibility":"12th pass with Science","duration":"3 Years"}],"unis":[{"name":"AgroParisTech","course":"Agronomy, Food Science","location":"Paris"},{"name":"INRAE (National Institute for Agriculture)","course":"Agricultural Sciences","location":"Multiple Locations"},{"name":"Montpellier SupAgro","course":"Agriculture, Horticulture","location":"Montpellier"},{"name":"Bordeaux Sciences Agro","course":"Agribusiness, Viticulture","location":"Bordeaux"}]},"diploma":{"courses":[{"name":"Diploma in Business Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"},{"name":"Diploma in International Business","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in Retail & Luxury Brand Management","eligibility":"12th pass","duration":"1–2 Years"},{"name":"Diploma in Hotel & Hospitality Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"}],"unis":[{"name":"ESSEC Business School","course":"Business, International Management","location":"Paris"},{"name":"Skema Business School","course":"Business, Marketing","location":"Paris"},{"name":"Paris School of Business","course":"Business, International Business","location":"Paris"},{"name":"Excelia Group","course":"Business, Tourism, HR","location":"La Rochelle"}]},"fashion":{"courses":[{"name":"Bachelor of Fashion Design","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Bachelor in Fashion & Luxury Design","eligibility":"12th pass (Any stream)","duration":"3–4 Years"},{"name":"Bachelor in Fashion Styling & Creative Direction","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Diploma in Fashion Design","eligibility":"12th pass","duration":"1–2 Years"}],"unis":[{"name":"Institut Français de la Mode (IFM)","course":"Fashion Design, Luxury Management","location":"Paris"},{"name":"ESMOD International","course":"Fashion Design, Pattern Making","location":"Paris"},{"name":"LISAA – School of Art & Design","course":"Fashion Design, Styling","location":"Paris"},{"name":"MOD'ART International","course":"Fashion Design & Fashion Business","location":"Paris"},{"name":"Paris College of Art (PCA)","course":"BFA in Fashion Design","location":"Paris"}]}},"New Zealand":{"medical":{"courses":[{"name":"Bachelor of Health Sciences (BHSc)","eligibility":"12th PCB","duration":"3 years"},{"name":"Bachelor of Biomedical Science","eligibility":"12th PCB","duration":"3 years"},{"name":"B.Sc. Biological Sciences","eligibility":"12th PCB","duration":"3 years"},{"name":"Bachelor of Nursing","eligibility":"12th PCB","duration":"3 years"},{"name":"Bachelor of Pharmacy","eligibility":"12th PCB","duration":"4 years"},{"name":"Medical Laboratory Science","eligibility":"12th PCB","duration":"3–4 years"}],"unis":[{"name":"University of Auckland","course":"MBChB, Biomedical, Health Sciences","location":"Auckland"},{"name":"University of Otago","course":"MBChB, Pharmacy, Biomedical Sciences","location":"Dunedin"},{"name":"Victoria University of Wellington","course":"Biological Sciences, Biotechnology","location":"Wellington"},{"name":"University of Canterbury","course":"Life Sciences, Biotechnology","location":"Christchurch"},{"name":"Massey University","course":"Nursing, Health Sciences","location":"Palmerston North"},{"name":"Auckland University of Technology (AUT)","course":"Health Sciences, Nursing","location":"Auckland"}]},"hotel":{"courses":[{"name":"Bachelor of International Hospitality Management","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of Commerce (Tourism)","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Bachelor of Business (Hospitality & Tourism)","eligibility":"12th Pass (any stream)","duration":"3 years"},{"name":"Diploma in Hospitality Management","eligibility":"12th Pass","duration":"1–2 years"}],"unis":[{"name":"Auckland University of Technology (AUT)","course":"Bachelor of International Hospitality Management","location":"Auckland"},{"name":"University of Otago","course":"Bachelor of Commerce (Tourism)","location":"Dunedin"},{"name":"Lincoln University","course":"Bachelor of Tourism Management","location":"Canterbury"},{"name":"Massey University","course":"Bachelor of Business (Hospitality & Tourism)","location":"Palmerston North"},{"name":"Southern Institute of Technology (SIT)","course":"Bachelor of Hospitality Management","location":"Invercargill"}],"costs":[{"item":"Tuition Fees","cost":"NZD 22,000 – 35,000 / year"},{"item":"Living Expenses","cost":"NZD 1,200 – 1,800 / month"},{"item":"Hostel / Rent","cost":"NZD 600 – 1,200 / month"},{"item":"Total Cost","cost":"₹25 – 35 lakhs (full degree)"}]},"btech":{"courses":[{"name":"Bachelor of Engineering (Computer Science)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Mechanical Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of Engineering (Civil Engineering)","eligibility":"12th Pass with PCM","duration":"4 years"},{"name":"Bachelor of IT / Computer Science","eligibility":"12th Pass with PCM","duration":"3 years"},{"name":"Bachelor of Data Science / AI","eligibility":"12th Pass with PCM","duration":"3–4 years"}],"unis":[{"name":"University of Auckland","course":"Engineering, Computer, Civil, Mechanical","location":"Auckland"},{"name":"University of Canterbury","course":"Engineering & Technology","location":"Christchurch"},{"name":"Victoria University of Wellington","course":"Engineering, IT, Data Science","location":"Wellington"},{"name":"Auckland University of Technology (AUT)","course":"Engineering, IT, Applied Technology","location":"Auckland"},{"name":"Massey University","course":"Engineering, Information Technology","location":"Palmerston North"},{"name":"Waikato University","course":"Computer Science, Engineering","location":"Hamilton"}],"costs":[{"item":"Tuition Fees","cost":"NZD 22,000 – 35,000 / year"},{"item":"Living Expenses","cost":"NZD 1,200 – 1,800 / month"},{"item":"Total Cost","cost":"₹25 – 35 lakhs (full degree)"}]},"agriculture":{"courses":[{"name":"Bachelor of Agricultural Science","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Bachelor of Agribusiness","eligibility":"12th pass with Science / Commerce","duration":"3–4 Years"},{"name":"Bachelor of Environmental & Resource Management","eligibility":"12th pass with Science","duration":"4 Years"},{"name":"Diploma in Agriculture","eligibility":"12th pass","duration":"2 Years"}],"unis":[{"name":"Lincoln University","course":"Agriculture, Agribusiness, Horticulture","location":"Canterbury"},{"name":"Massey University","course":"Agricultural Science, Animal Science","location":"Palmerston North"},{"name":"University of Otago","course":"Environmental & Agricultural Sciences","location":"Dunedin"},{"name":"Ara Institute of Canterbury","course":"Diploma in Agriculture","location":"Christchurch"},{"name":"Toi Ohomai Institute of Technology","course":"Farm & Primary Industry Studies","location":"Bay of Plenty"}]},"diploma":{"courses":[{"name":"Diploma in Business Administration","eligibility":"12th pass (Any stream)","duration":"1–2 Years"},{"name":"Diploma in Accounting & Finance","eligibility":"12th pass (Commerce preferred)","duration":"1 Year"},{"name":"Diploma in Marketing Management","eligibility":"12th pass","duration":"1 Year"},{"name":"Diploma in Hospitality & Hotel Management","eligibility":"12th pass (Any stream)","duration":"1–2 Years"}],"unis":[{"name":"Ara Institute of Canterbury","course":"Diploma in Business, Accounting, Marketing","location":"Christchurch"},{"name":"Unitec Institute of Technology","course":"Diploma in Business, HR, Marketing","location":"Auckland"},{"name":"Otago Polytechnic","course":"Diploma in Accounting, Business","location":"Dunedin"},{"name":"Manukau Institute of Technology (MIT)","course":"Diploma in Business, Logistics","location":"Auckland"},{"name":"Southern Institute of Technology (SIT)","course":"Diploma in Business, Hospitality","location":"Invercargill"}]},"fashion":{"courses":[{"name":"Bachelor of Fashion Design","eligibility":"12th pass (Any stream)","duration":"3 Years"},{"name":"Diploma in Fashion Design","eligibility":"12th pass","duration":"2 Years"},{"name":"Certificate in Fashion Design / Styling","eligibility":"12th pass","duration":"1 Year"}],"unis":[{"name":"Whitecliffe College of Arts & Design","course":"Bachelor of Fashion Design","location":"Auckland"},{"name":"Otago Polytechnic","course":"Bachelor of Design (Fashion)","location":"Dunedin"},{"name":"Ara Institute of Canterbury","course":"Diploma in Fashion Design","location":"Christchurch"},{"name":"Manukau Institute of Technology (MIT)","course":"Diploma in Fashion & Textiles","location":"Auckland"}]}}};
+
+const CAT_MAP = {
+  'Medical Courses': 'medical',
+  'Hotel Management Courses': 'hotel',
+  'B. Tech & Technical Courses': 'btech',
+  'Agricultural Courses': 'agriculture',
+  'Diploma Courses': 'diploma',
+  'Fashion Designing Courses': 'fashion'
+};
+
+const FLAGS = {Malaysia:'🇲🇾',Singapore:'🇸🇬',Russia:'🇷🇺',UK:'🇬🇧',USA:'🇺🇸',Australia:'🇦🇺',Canada:'🇨🇦',Germany:'🇩🇪',France:'🇫🇷','New Zealand':'🇳🇿'};
+
+const CAREERS = {
+  'Medical Courses': ['Doctor (MBBS, BDS)','Pharmacist','Biotechnologist','Medical Lab Technologist','Research Scientist','Nurse','Physiotherapist','Microbiologist','Geneticist','Healthcare Analyst'],
+  'Hotel Management Courses': ['Hotel Manager','Front Office Executive','F&B Manager','Chef','Housekeeping Manager','Travel Consultant','Event Manager','Resort Manager','Cruise Line Staff','Airline Hospitality Exec'],
+  'B. Tech & Technical Courses': ['Software Engineer','Mechanical Engineer','Electronics Engineer','Civil Engineer','Data Scientist','AI & ML Engineer','Network Engineer','Cybersecurity Expert','DevOps Engineer'],
+  'Agricultural Courses': ['Agricultural Scientist','Agronomist','Farm Manager','Horticulturist','Agricultural Engineer','Agribusiness Entrepreneur','Soil Scientist','Plant Breeder'],
+  'Diploma Courses': ['Bank Executive','Financial Analyst','Accountant','Tax Consultant','Business Development Exec','Digital Marketer','Retail Store Manager','Export-Import Exec'],
+  'Fashion Designing Courses': ['Fashion Designer','Textile Designer','Fashion Illustrator','Fashion Merchandiser','Fashion Stylist','Apparel Production Manager','Fashion Blogger','Costume Designer','Boutique Owner']
+};
+
+const INDIA_DESC = {
+  'Medical Courses': 'After completing biology/medical courses after 12th, you can pursue careers in healthcare, life sciences, diagnostics, and research across India\'s top institutions.',
+  'Hotel Management Courses': 'Hotel management opens doors to exciting careers in the hospitality and tourism industry at India\'s leading hotels, resorts, and cruise lines.',
+  'B. Tech & Technical Courses': 'Engineering and technology degrees from IITs, NITs and premier institutes provide pathways to high-demand careers in India\'s booming tech industry.',
+  'Agricultural Courses': 'Agriculture graduates can explore diverse careers in both private and public sectors, from crop research to agribusiness entrepreneurship.',
+  'Diploma Courses': 'Skill-based diploma courses provide quick, practical entry into the job market with industry-ready training at recognized institutes.',
+  'Fashion Designing Courses': 'Fashion design education at NIFT and India\'s premier design institutes opens creative careers in India\'s booming textile and fashion industry.'
+};
+
+// STATE
+let ST = { kw: null, cat: null, loc: null, country: null };
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function doLogin() {
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value.trim();
+  const note = document.getElementById('loginNote');
+  if (!u || !p) { showToast('Please enter username and password','err'); return; }
+  if (u === 'admin' && p === 'admin123') { showScreen('formScreen'); openAdmin(); return; }
+  const saved = JSON.parse(localStorage.getItem('ep_credentials') || '[]');
+  if (saved.length === 0) {
+    saved.push({ username: u, password: p });
+    localStorage.setItem('ep_credentials', JSON.stringify(saved));
+    note.innerHTML = '<i class="bi bi-check-circle-fill" style="color:var(--green)"></i> Account created! Welcome, <strong>' + u + '</strong>';
+    note.style.display = 'block';
+    setTimeout(() => { showScreen('formScreen'); }, 900);
+    return;
+  }
+  const match = saved.find(c => c.username === u);
+  if (match) {
+    if (match.password === p) { showScreen('formScreen'); }
+    else { showToast('Incorrect password for this username','err'); }
+  } else {
+    saved.push({ username: u, password: p });
+    localStorage.setItem('ep_credentials', JSON.stringify(saved));
+    note.innerHTML = '<i class="bi bi-check-circle-fill" style="color:var(--green)"></i> Welcome, <strong>' + u + '</strong>! Your account has been created.';
+    note.style.display = 'block';
+    setTimeout(() => { showScreen('formScreen'); }, 900);
+  }
+}
+function doLogout() {
+  document.getElementById('lu').value='';
+  document.getElementById('lp').value='';
+  document.getElementById('loginNote').style.display='none';
+  showScreen('loginScreen');
+}
+
+function selInterest(el) {
+  document.querySelectorAll('.itag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  ST.kw = el.dataset.kw;
+  ST.cat = el.dataset.cat;
+  document.getElementById('selKwLabel').textContent = ST.kw;
+  document.getElementById('selCatLabel').textContent = ST.cat;
+  document.getElementById('selDisplay').style.display = 'block';
+  document.getElementById('engCutoffWrap').classList.remove('show');
+  document.getElementById('bioCutoffWrap').classList.remove('show');
+  if (ST.cat === 'B. Tech & Technical Courses') document.getElementById('engCutoffWrap').classList.add('show');
+  if (ST.cat === 'Medical Courses') document.getElementById('bioCutoffWrap').classList.add('show');
+}
+
+function selLoc(loc) {
+  ST.loc = loc;
+  document.getElementById('tabIndia').classList.toggle('active', loc==='India');
+  document.getElementById('tabAbroad').classList.toggle('active', loc==='Abroad');
+  const cg = document.getElementById('countryGrid');
+  if (loc==='Abroad') cg.classList.add('show');
+  else { cg.classList.remove('show'); ST.country=null; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected')); }
+}
+function selCountry(el) {
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  ST.country = el.dataset.c;
+}
+
+function submitForm() {
+  const name=document.getElementById('fName').value.trim();
+  const email=document.getElementById('fEmail').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const score=document.getElementById('fScore').value.trim();
+  const goal=document.getElementById('fGoal').value.trim();
+  if (!name||!email||!phone||!score||!goal) { showToast('Please fill in all personal details','err'); return; }
+  if (!ST.kw) { showToast('Please select an area of interest','err'); return; }
+  if (!ST.loc) { showToast('Please select a location (India / Abroad)','err'); return; }
+  if (ST.loc==='Abroad' && !ST.country) { showToast('Please select a country for abroad studies','err'); return; }
+  const rec = { name, email, phone, score, goal, keyword: ST.kw, category: ST.cat, location: ST.loc, country: ST.country||'N/A', time: new Date().toLocaleString() };
+  let arr = JSON.parse(localStorage.getItem('ep_students')||'[]');
+  arr.push(rec);
+  localStorage.setItem('ep_students', JSON.stringify(arr));
+  showResults(rec);
+  showToast('Details saved! Showing recommendations...','ok');
+}
+
+function showResults(rec) {
+  document.getElementById('rCat').textContent = rec.category;
+  document.getElementById('rKw').textContent = rec.keyword;
+  document.getElementById('profileBar').innerHTML = `
+    <div><div class="pitem-label">Name</div><div class="pitem-value">${rec.name}</div></div>
+    <div><div class="pitem-label">Score</div><div class="pitem-value">${rec.score}%</div></div>
+    <div><div class="pitem-label">Goal</div><div class="pitem-value">${rec.goal}</div></div>
+    <div><div class="pitem-label">Interest</div><div class="pitem-value"><span class="kw-badge"><i class="bi bi-check-circle-fill"></i>${rec.keyword}</span></div></div>
+    <div><div class="pitem-label">Location</div><div class="pitem-value">${rec.location}${rec.country!=='N/A'?' > '+rec.country:''}</div></div>
+  `;
+  const tabsEl = document.getElementById('mainTabs');
+  tabsEl.innerHTML = '';
+  const t1 = document.createElement('div');
+  t1.className = 'main-tab active';
+  t1.innerHTML = 'India Courses';
+  t1.onclick = () => switchMain('india', t1);
+  tabsEl.appendChild(t1);
+  if (rec.location==='Abroad') {
+    const t2 = document.createElement('div');
+    t2.className = 'main-tab';
+    t2.innerHTML = rec.country+' Courses';
+    t2.onclick = () => switchMain('abroad', t2);
+    tabsEl.appendChild(t2);
+  }
+  buildIndiaPane(rec);
+  if (rec.location==='Abroad') buildAbroadPane(rec);
+  document.getElementById('indiaPane').classList.add('active');
+  document.getElementById('abroadPane').classList.remove('active');
+  showScreen('resultsScreen');
+}
+
+function switchMain(tab, el) {
+  document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('indiaPane').classList.toggle('active', tab==='india');
+  document.getElementById('abroadPane').classList.toggle('active', tab==='abroad');
+}
+
+function buildIndiaPane(rec) {
+  const catData = INDIA_DATA[rec.category];
+  const desc = INDIA_DESC[rec.category] || '';
+  const careers = CAREERS[rec.category] || [];
+  let html = `<div class="desc-box"><i class="bi bi-info-circle me-2"></i>${desc}</div>`;
+  if (careers.length) {
+    html += `<div class="sec-header"><i class="bi bi-briefcase-fill"></i>Career Opportunities</div>`;
+    html += `<div class="career-list">` + careers.map(c=>`<span class="career-chip">${c}</span>`).join('') + `</div>`;
+  }
+  const sections = [];
+  if (catData.courses && catData.courses.length) sections.push({id:'courses',label:'Courses',data:catData.courses});
+  if (catData.unis && catData.unis.length) sections.push({id:'unis',label:'Top Institutes',data:catData.unis});
+  if (catData.exams && catData.exams.length) sections.push({id:'exams',label:'Entrance Exams',data:catData.exams});
+  if (sections.length) {
+    const pid = 'india_sec';
+    html += `<div class="sec-tabs" id="${pid}_tabs">`;
+    sections.forEach((s,i) => { html += `<div class="sec-tab${i===0?' active':''}" onclick="switchSec('${pid}','${s.id}',this)">${s.label}</div>`; });
+    html += `</div>`;
+    sections.forEach((s,i) => {
+      html += `<div class="sec-pane${i===0?' active':''}" id="${pid}_${s.id}">`;
+      if (s.id==='courses') html += buildTable(s.data, ['name','eligibility','duration'], ['Course Name','Eligibility','Duration']);
+      else if (s.id==='unis') html += buildTable(s.data, ['institute','course','location'], ['Institute Name','Course Offered','Location']);
+      else if (s.id==='exams') html += buildTableFromObjects(s.data, Object.keys(s.data[0]||{}));
+      html += `</div>`;
+    });
+  }
+  document.getElementById('indiaPane').innerHTML = html;
+}
+
+function buildAbroadPane(rec) {
+  const country = rec.country;
+  const catKey = CAT_MAP[rec.category];
+  const countryData = ABROAD_DATA[country];
+  if (!countryData) { document.getElementById('abroadPane').innerHTML = '<div class="empty-state"><i class="bi bi-search"></i><p>No data available for this country.</p></div>'; return; }
+  const catData = countryData[catKey];
+  if (!catData) { document.getElementById('abroadPane').innerHTML = '<div class="empty-state"><i class="bi bi-search"></i><p>No data available for this category in '+country+'.</p></div>'; return; }
+  let html = `<div class="country-header"><span class="country-flag">${FLAGS[country]||''}</span><div><div class="country-name">${country}</div><div style="font-size:.82rem;color:var(--muted)">${rec.category} — Study Abroad Guide</div></div></div>`;
+  const sections = [];
+  if (catData.courses && catData.courses.length > 0 && catData.courses[0].name) sections.push({id:'courses',label:'Available Courses',data:catData.courses,type:'courses'});
+  if (catData.unis && catData.unis.length > 0 && catData.unis[0].name) sections.push({id:'unis',label:'Universities',data:catData.unis,type:'unis'});
+  if (catData.costs && catData.costs.length > 0) sections.push({id:'costs',label:'Cost of Study',data:catData.costs,type:'costs'});
+  const careers = CAREERS[rec.category] || [];
+  if (careers.length) sections.push({id:'careers',label:'Careers',data:careers,type:'careers'});
+  if (sections.length) {
+    const pid = 'abroad_sec';
+    html += `<div class="sec-tabs" id="${pid}_tabs">`;
+    sections.forEach((s,i) => { html += `<div class="sec-tab${i===0?' active':''}" onclick="switchSec('${pid}','${s.id}',this)">${s.label}</div>`; });
+    html += `</div>`;
+    sections.forEach((s,i) => {
+      html += `<div class="sec-pane${i===0?' active':''}" id="${pid}_${s.id}">`;
+      if (s.type==='courses') html += buildTable(s.data, ['name','eligibility','duration'], ['Course Name','Eligibility','Duration']);
+      else if (s.type==='unis') html += buildTable(s.data, ['name','course','location'], ['University / Institute','Program / Course Offered','Location']);
+      else if (s.type==='costs') {
+        html += `<div class="tbl-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody>`;
+        s.data.forEach(row => { if (row.item && row.cost) html += `<tr><td>${row.item}</td><td><span class="cost-badge">${row.cost}</span></td></tr>`; });
+        html += `</tbody></table></div>`;
+      } else if (s.type==='careers') {
+        html += `<div class="career-list mt16">` + s.data.map(c=>`<span class="career-chip">${c}</span>`).join('') + `</div>`;
+      }
+      html += `</div>`;
+    });
+  } else {
+    html += '<div class="empty-state"><i class="bi bi-info-circle"></i><p>Detailed data for this country/category is being updated.</p></div>';
+  }
+  document.getElementById('abroadPane').innerHTML = html;
+}
+
+function buildTable(data, keys, headers) {
+  if (!data || !data.length) return '<p style="color:var(--muted);font-size:.85rem;padding:12px 0">No data available.</p>';
+  let html = '<div class="tbl-wrap"><table class="data-table"><thead><tr>';
+  headers.forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+  data.forEach(row => { if (!row) return; html += '<tr>'; keys.forEach(k => { html += `<td>${row[k]||''}</td>`; }); html += '</tr>'; });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function buildTableFromObjects(data, cols) {
+  if (!data || !data.length) return '';
+  let html = '<div class="tbl-wrap"><table class="data-table"><thead><tr>';
+  cols.forEach(c => { html += `<th>${c}</th>`; });
+  html += '</tr></thead><tbody>';
+  data.forEach(row => { html += '<tr>'; cols.forEach(c => { html += `<td>${row[c]||''}</td>`; }); html += '</tr>'; });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function switchSec(pid, secId, el) {
+  const tabsEl = document.getElementById(pid+'_tabs');
+  if (tabsEl) tabsEl.querySelectorAll('.sec-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll(`[id^="${pid}_"]:not([id$="_tabs"])`).forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById(`${pid}_${secId}`);
+  if (target) target.classList.add('active');
+}
+
+function openAdmin() {
+  const pass = prompt('Enter Admin Password:');
+  if (pass === 'admin123') {
+    const arr = JSON.parse(localStorage.getItem('ep_students')||'[]');
+    let html = '';
+    if (!arr.length) {
+      html = '<div class="empty-state"><i class="bi bi-people"></i><p>No student records yet.</p></div>';
+    } else {
+      html = '<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Score</th><th>Interest</th><th>Location</th><th>Date</th></tr></thead><tbody>';
+      arr.forEach(s => { html += `<tr><td><strong>${s.name}</strong></td><td>${s.email}</td><td>${s.score}%</td><td><span class="kw-badge" style="font-size:.7rem">${s.keyword}</span></td><td>${s.location}${s.country!=='N/A'?' > '+s.country:''}</td><td style="color:var(--muted);font-size:.72rem">${s.time}</td></tr>`; });
+      html += '</tbody></table>';
+    }
+    document.getElementById('adminContent').innerHTML = html;
+    document.getElementById('adminModal').classList.add('show');
+  } else if (pass !== null) {
+    showToast('Access denied','err');
+  }
+}
+function closeAdmin() { document.getElementById('adminModal').classList.remove('show'); }
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<i class="bi bi-${type==='err'?'x-circle':'check-circle'}-fill"></i> ${msg}`;
+  t.className = 'toast show' + (type==='err' ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+document.getElementById('adminModal').addEventListener('click', function(e){ if(e.target===this)closeAdmin(); });
+
+const phrases=['Engineering at IIT','Medicine at AIIMS','Hotel Management in Singapore','Fashion at NIFT','Agriculture at IARI','Data Science in Canada']
+let pi=0,ci=0,deleting=false
+function typeStep(){
+  const tw=document.getElementById('tw')
+  const phrase=phrases[pi]
+  if(!deleting){
+    ci++
+    tw.textContent=phrase.slice(0,ci)
+    if(ci===phrase.length){setTimeout(()=>{deleting=true;typeStep()},2200);return}
+    setTimeout(typeStep,68)
+  }else{
+    ci--
+    tw.textContent=phrase.slice(0,ci)
+    if(ci===0){deleting=false;pi=(pi+1)%phrases.length;setTimeout(typeStep,400);return}
+    setTimeout(typeStep,32)
+  }
+}
+typeStep()
+
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
